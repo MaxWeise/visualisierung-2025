@@ -1,0 +1,113 @@
+\section{Projekt Setup}
+In diesem Kapitel wir die Projektvorbereitung beschrieben.
+Abschnitt~\ref{sec:datensatz} beschreibt den Ausgewählten Datensatz. In
+Abschnitt~\ref{sec:zielgruppe} wird die Zielgruppe der Visualisierungsanwendung
+näher definiert. Abschnitt~\ref{sec:techstack} zeigt die Technologien, die für
+die Implementierung der Anwendung verwendet werden sollen.
+
+\subsection{Datensatz}\label{sec:datensatz}
+Der ausgewählte Datensatz wurde vom Datenportal der European Social Survey
+(ESS)\footnote{\url{https://www.europeansocialsurvey.org/data-portal}}
+abgerufen. Der Datensatz enthält die subjektiven Meinungen, Einstellungen und
+Verhaltensweisen der europäischen Bevölkerung. Dabei dienen Themenfelder wie
+Politik, Gesellschaft und Religion als Basis. Der Datensatz umfasst über 400
+Variablen und knapp 40 000 Zeilen. Befragt wurden die Bürger von mehr als 30
+europäischer Länder.
+
+\subsection{Zielgruppe}\label{sec:zielgruppe}
+Die Anwendung wird konzipiert für Nutzer:innen, die sich über die politische
+Stimmung im eigenen Land informieren, oder einen europaweiten Überblick über
+politische und gesellschaftliche Themenfelder erhalten wollen. 
+
+\subsection{Techstack}\label{sec:techstack}
+
+\paragraph{Frontend} Im Frontend wird die Programmiersprache Javascript /
+Typescript (JS/TS) verwendet. Das Framework ReactJS stellt eine umfangreiche
+Bibliothek an UI Komponenten zur Verfügung, welche es Nutzer:innen erlaubt, mit
+der Anwendung zu interagieren. Weiterhin können verschiedene Bibliotheken für
+die Visualisierungen verwendet werden, beispielsweise
+D3.js\footnote{\url{https://observablehq.com/@d3/gallery?utm_source=d3js-org&utm_medium=hero&utm_campaign=try-observable}}
+oder
+Chart.js\footnote{\url{https://www.chartjs.org/docs/latest/charts/radar.html}}
+
+\paragraph{Backend} Im Backend wird die Programmiersprache Python verwendet. Die
+Kombination mit der Analysebibliothek
+Pandas\footnote{\url{https://pandas.pydata.org/}} ist für Datenauswertungen
+de-facto Standard.  Weiterhin können Bibliotheken für die Visualisierungen wie
+Matplotlib oder Plotly verwendet werden. Python als Programmiersprache bietet
+einen einfachen Einstieg in die Programmierung durch die simple Syntax. In
+Diesem Projektteam sind alle mit Python vertraut, was den Projektstart
+vereinfacht. Da Python eine interpretierte Sprache ist, muss in der
+Ausführumgebung zwingend ein Interpreter installiert sein, wodurch das
+Deployment weniger einfach wird, als bei einer kompilierten Sprache wie Go. Hier
+wird eine ausführbare \texttt{.exe} Datei erzeugt. Python Code kann in der
+Ausführung deutlich langsamer sein als kompilierte Sprachen. Sollte die
+Ausführgeschwindigkeit während des Projekts zu einem Problem werden, können
+langsame Module in einer schnelleren Programmiersprache geschrieben werden.
+
+\section{GUI \& Visualization Design}
+
+\subsection{GUI Entwurf}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{gui_v2.png}
+    \caption{Mockup der Gui mit Visualisierungen}
+    \label{fig:gui_views}
+\end{figure}
+
+Das Verbinden der Ansichten, so dass sie Dynamisch aufeinander reagieren können
+kann mit einem State-Manager gelöst werden, welcher den Zustand der Ansichten
+kennt und Nutzereingaben in der einen Ansicht an die übrigen Ansichten weiter
+propagiert.
+
+\subsection{Visualisierungstechniken}
+
+\subsubsection{Choropletenkarte} Eine Choropletenkarte eignet sich besonders für
+die Darstellung von Kennzahlen, die an Regionen oder im Falle von
+Abbildung~\ref{fig:gui_views} Länder gebunden sind, beispielsweise
+Wahlbeteiligungen, Steuersätze oder Bevölkerungsdichte. Weiterhin sind sie für
+Nutzer:innen leicht verständlich, da sie einen intuitiven Zugang zu den Daten
+geben. 
+
+Es muss beachtet werden, dass die Fläche der Länder jedoch nicht immer mit den
+Kennzahlen korreliert. Die unterschiedlichen Größen der Staatsgebiete können die
+Wahrnehmung verzerren, so dass Zahlen in flächenmäßig größeren Ländern als
+relevanter oder größer wahrgenommen werden, als sie eigentlich sind.
+Gleichzeitig fallen große Nationen wie Russland, Deutschland oder Frankreich
+schnell ins Auge, wohingegen kleinere Staaten wie Andorra, San-Marino oder der
+Vatikan Staat wenig gut zu sehen sind (falls der Zoom nicht standardmäßig groß
+genug ist).
+
+\subsubsection{Netzdiagramme}
+Netzdiagramme bilden mehrere Werte auf mehreren
+Achsen radial ab. So entsteht eine Fläche über den Achsen. Für die
+Visualisierungsanwendung werden diese Diagramme verwendet, um thematisch
+ähnliche Werte auf einen Blick darstellen zu können. So lassen sich auf wenig
+Raum viele Daten darstellen, sowie ein schneller Vergleich zwischen Ländern
+erstellen, indem die Flächen der Diagramme verglichen werden.
+
+Gleichzeitig können die Diagramme bei zu vielen Werten schnell unübersichtlich
+werden, so dass hier ausprobiert werden muss, wie viele Daten pro Diagramme
+sinnvoll sind. Außerdem sind diese Diagramme anfällig für Fehldarstellungen. Die
+Flächen, die sich auf den Diagrammen bilden, sind direkt abhängig davon, wie die
+Werte um den Kreis herum angeordnet werden. Je nachdem kann so der Flächeninhalt
+des Diagrammes verändert, und unterschiedliche Aussagen sugeriert werden. Um
+diesem Problem entgegenzuwirken haben Duan et al. eine Abgewandelte Form von
+Netzdiagrammen entworfen~\cite{duan.etal.2023}.  Dabei werden Hilfslinien
+eingesetzt, welche eine standardisierte Form der Darstellung von von
+Netzdiagrammen zur Verfügung stellen soll. Die so generierten Diagramme lassen
+sich laut den Autoren durch die einheitliche Darstellung besser
+vergleichen~\cite{duan.etal.2023}. Diese so genannten Origamidiagramme sollen
+auch in dem entworfenen Visualisierungstool verwendet werden.
+
+\subsubsection{Balkendiagramme}
+Balkendiagramme bieten einen einfachen Zugang zu Zahlen und Vergleichen zwischen
+den Daten. Durch ihre weite Verbreitung sind sie vielen Nutzer:innen bekannt und
+damit einfach zu verstehen.  Durch die Balkendiagramme lassen sich schnell
+Vergleiche zwischen zwei Ländern mit Bezug auf verschiedene Kennzahlen ziehen. 
+
+Diese Simplizität ist jedoch auch ein Nachteil von Balkendiagrammen, da sich
+durch diese keine komplexen Zusammenhänge darstellen lassen. Weiterhin kann bei
+zu vielen zu vergleichenden Kategorien oder bei zu langen Balken die
+Übersichtlichkeit leiden, wodurch die Visualisierung beeinträtchtigt wird.

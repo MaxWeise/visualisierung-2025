@@ -1,0 +1,82 @@
+\documentclass[a4paper]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+
+% === Um die Werte von author, date und title Verwenden zu können
+\usepackage{titling}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+\setlength{\parindent}{0pt}
+
+% === Quellenverzeichnis
+\usepackage{csquotes}
+\usepackage[maxnames=99, backend=biber]{biblatex}
+\addbibresource{bib/quellen.bib}
+
+\usepackage{graphicx}
+\graphicspath{ {./img} }
+
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+}
+
+\title{Assignment 2}
+\newcommand{\SUBTITLE}{Project Setup and GUI \& Visualization Design}
+
+\author{
+    Cedirc Huet - 814547 \\
+    Oliver Gottwald - 764598 \\
+    Max Weise - 767028
+}
+
+\date{Abgabedatum: 15. April 2025}
+
+\renewcommand{\maketitle}
+{
+    \thispagestyle{empty}
+    % === Local settings and commands ===
+       \newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+       \begin{center}
+            % === Headings ===
+            \textsc{\LARGE \thetitle} \\ [1.0cm]
+            
+            \HRule \\ [0.4cm]
+            
+            {\huge\bfseries \SUBTITLE} \\ [0.4cm]
+            
+            \HRule \\ [1.5cm]
+            
+            % Uncomment if no supervisor is needed
+            % If the last entry is rigged to the left, place \\ after it
+            { \large\theauthor }
+            
+            % \vfill
+            % \vfill
+            % \vfill
+            \vspace{12pt}
+            {\large\thedate}      % Current date
+            
+            % If a logo is needed, place it here with the graphicx package
+            
+            % \vfill              % If a no logo is included, this fixes the position of the date
+       \end{center}
+}
+
+\begin{document}
+
+\maketitle
+
+\input{assignment_2/assignment_2.tex}
+
+\printbibliography%
+
+\end{document}
