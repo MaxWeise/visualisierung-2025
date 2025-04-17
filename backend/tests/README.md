@@ -69,7 +69,7 @@ def test_sum() -> None:
     # TODO: implement test
 ```
 
-Das Given...When..Then... Framework hilft mir immer beim Aufschreiben und Nachvollziehen von Testcases. Noch ein Beispiel:
+Das Given...When...Then... Framework hilft mir immer beim Aufschreiben und Nachvollziehen von Testcases. Noch ein Beispiel:
 
 
 ```python
@@ -83,4 +83,27 @@ def test_divide_error_divide_by_zero() -> None:
     """
     ...
     # TODO: implement test
+```
+
+Wenn man ein Objekt innerhalb des Tests verwendet, nennt man es meistens `under_test`. Der Rückgabewert einer getesteten Funktion / Methode wird als `actual` bezeichnet, da das der Wert ist, den man tatsächlich erhält. Falls für denn Sollwert auch eine Variable angelegt wird, wird diese
+analog `expected` genannt. So schreiben sich `assert` Statements als `assert actual == expected`. Wenn pytest eine Zusammenfassung über fehlgeschlagene Tests ausgibt, wird dieses Schema berücksichtigt.
+
+
+
+```python
+
+def test_sum() -> None:
+    """Test for the sum function.
+
+    Given two numbers 1 and 2,
+    When calling sum with these numbers,
+    Then the function should return 3
+    """
+    under_teset = Calculator()
+
+    actual = under_test.sum(1, 2)
+    expected = 3
+
+    assert actual == expected
+
 ```
