@@ -5,6 +5,8 @@ description = "Backend component for the visualization project in SomSem 2025."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi[standard]>=0.115.12",
+    "openpyxl>=3.1.5",
     "pandas>=2.2.3",
 ]
 
