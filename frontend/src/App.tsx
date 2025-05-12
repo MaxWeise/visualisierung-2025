@@ -1,41 +1,17 @@
 import React, { useState } from 'react';
 import EuropeMap from './components/EuropeMap';
 import NetworkDiagram from './components/Netzdiagramm';
+import RadarDiagram from './components/RadarDiagram';
+import StackedBarChart from './components/StackedBarChart';
 
 function App() {
-  const [view, setView] = useState<'map' | 'network'>('map'); // View-State
-  const [selectedOption, setSelectedOption] = useState(''); // Dropdown-State
-  const [gender, setGender] = useState<{ male: boolean, female: boolean, diverse: boolean }>({
-    male: false,
-    female: false,
-    diverse: false,
-  });
-
-  const [age, setAge] = useState<{ age18_24: boolean, age25_34: boolean, age35_44: boolean }>({
-    age18_24: false,
-    age25_34: false,
-    age35_44: false,
-  });
-
-  const [education, setEducation] = useState<{ none: boolean, primary: boolean, secondary: boolean, university: boolean }>({
-    none: false,
-    primary: false,
-    secondary: false,
-    university: false,
-  });
-
-  const [profession, setProfession] = useState<{ employed: boolean, selfEmployed: boolean, unemployed: boolean, retired: boolean }>({
-    employed: false,
-    selfEmployed: false,
-    unemployed: false,
-    retired: false,
-  });
-
-  const [income, setIncome] = useState<{ low: boolean, medium: boolean, high: boolean }>({
-    low: false,
-    medium: false,
-    high: false,
-  });
+  const [view, setView] = useState<'map' | 'network' | 'radar' | 'chart'>('map');
+  const [selectedOption, setSelectedOption] = useState('');
+  const [gender, setGender] = useState({ male: false, female: false, diverse: false });
+  const [age, setAge] = useState({ age18_24: false, age25_34: false, age35_44: false });
+  const [education, setEducation] = useState({ none: false, primary: false, secondary: false, university: false });
+  const [profession, setProfession] = useState({ employed: false, selfEmployed: false, unemployed: false, retired: false });
+  const [income, setIncome] = useState({ low: false, medium: false, high: false });
 
   const handleDropdownChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedOption(event.target.value);
@@ -106,11 +82,25 @@ function App() {
         >
           🕸️
         </div>
+        <div
+          style={iconStyle}
+          onClick={() => setView('radar')}
+          className={view === 'radar' ? 'active' : ''}
+        >
+          📊
+        </div>
+        <div
+          style={iconStyle}
+          onClick={() => setView('chart')}
+          className={view === 'chart' ? 'active' : ''}
+        >
+          📊
+        </div>
       </div>
 
       {/* Filter- und Dropdown-Leiste */}
       <div style={{
-        width: '300px', // Breite des Filterbereichs
+        width: '300px',
         minWidth: '300px',
         maxWidth: '300px',
         boxSizing: 'border-box',
@@ -121,192 +111,55 @@ function App() {
         gap: '20px',
         borderRight: '1px solid #ccc'
       }}>
-        {/* Dropdown-Menü mit der Frage */}
         <label style={{ fontSize: '16px', fontWeight: 'bold' }}>
           Was möchtest du Untersuchen?
         </label>
         <select style={dropdownStyle} value={selectedOption} onChange={handleDropdownChange}>
           <option value="">Wählen Sie eine Option</option>
-          <option value="map">Karte</option>
-          <option value="network">Netzdiagramm</option>
+          <option value="map">Politische Ausrichtung</option>
+          <option value="network">Einkommen</option>
         </select>
 
         {/* Gender Filter */}
         <div>
           <h4>Geschlecht:</h4>
-          <label>
-            <input
-              type="checkbox"
-              name="male"
-              checked={gender.male}
-              onChange={handleGenderChange}
-            />
-            Männlich
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="female"
-              checked={gender.female}
-              onChange={handleGenderChange}
-            />
-            Weiblich
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="diverse"
-              checked={gender.diverse}
-              onChange={handleGenderChange}
-            />
-            Divers
-          </label>
+          <label><input type="checkbox" name="male" checked={gender.male} onChange={handleGenderChange} /> Männlich</label>
+          <label><input type="checkbox" name="female" checked={gender.female} onChange={handleGenderChange} /> Weiblich</label>
+          <label><input type="checkbox" name="diverse" checked={gender.diverse} onChange={handleGenderChange} /> Divers</label>
         </div>
 
         {/* Age Filter */}
         <div>
           <h4>Alter:</h4>
-          <label>
-            <input
-              type="checkbox"
-              name="age18_24"
-              checked={age.age18_24}
-              onChange={handleAgeChange}
-            />
-            18–24
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="age25_34"
-              checked={age.age25_34}
-              onChange={handleAgeChange}
-            />
-            25–34
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="age35_44"
-              checked={age.age35_44}
-              onChange={handleAgeChange}
-            />
-            35–44
-          </label>
+          <label><input type="checkbox" name="age18_24" checked={age.age18_24} onChange={handleAgeChange} /> 18–24</label>
+          <label><input type="checkbox" name="age25_34" checked={age.age25_34} onChange={handleAgeChange} /> 25–34</label>
+          <label><input type="checkbox" name="age35_44" checked={age.age35_44} onChange={handleAgeChange} /> 35–44</label>
         </div>
 
         {/* Education Filter */}
         <div>
           <h4>Bildung:</h4>
-          <label>
-            <input
-              type="checkbox"
-              name="none"
-              checked={education.none}
-              onChange={handleEducationChange}
-            />
-            Keine
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="primary"
-              checked={education.primary}
-              onChange={handleEducationChange}
-            />
-            Grundschule
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="secondary"
-              checked={education.secondary}
-              onChange={handleEducationChange}
-            />
-            Sekundarstufe
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="university"
-              checked={education.university}
-              onChange={handleEducationChange}
-            />
-            Universität
-          </label>
+          <label><input type="checkbox" name="none" checked={education.none} onChange={handleEducationChange} /> Keine</label>
+          <label><input type="checkbox" name="primary" checked={education.primary} onChange={handleEducationChange} /> Grundschule</label>
+          <label><input type="checkbox" name="secondary" checked={education.secondary} onChange={handleEducationChange} /> Sekundarstufe</label>
+          <label><input type="checkbox" name="university" checked={education.university} onChange={handleEducationChange} /> Universität</label>
         </div>
 
         {/* Profession Filter */}
         <div>
           <h4>Beruf:</h4>
-          <label>
-            <input
-              type="checkbox"
-              name="employed"
-              checked={profession.employed}
-              onChange={handleProfessionChange}
-            />
-            Angestellt
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="selfEmployed"
-              checked={profession.selfEmployed}
-              onChange={handleProfessionChange}
-            />
-            Selbstständig
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="unemployed"
-              checked={profession.unemployed}
-              onChange={handleProfessionChange}
-            />
-            Arbeitslos
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="retired"
-              checked={profession.retired}
-              onChange={handleProfessionChange}
-            />
-            Rentner
-          </label>
+          <label><input type="checkbox" name="employed" checked={profession.employed} onChange={handleProfessionChange} /> Angestellt</label>
+          <label><input type="checkbox" name="selfEmployed" checked={profession.selfEmployed} onChange={handleProfessionChange} /> Selbstständig</label>
+          <label><input type="checkbox" name="unemployed" checked={profession.unemployed} onChange={handleProfessionChange} /> Arbeitslos</label>
+          <label><input type="checkbox" name="retired" checked={profession.retired} onChange={handleProfessionChange} /> Rentner</label>
         </div>
 
         {/* Income Filter */}
         <div>
           <h4>Einkommen:</h4>
-          <label>
-            <input
-              type="checkbox"
-              name="low"
-              checked={income.low}
-              onChange={handleIncomeChange}
-            />
-            Niedrig
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="medium"
-              checked={income.medium}
-              onChange={handleIncomeChange}
-            />
-            Mittel
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              name="high"
-              checked={income.high}
-              onChange={handleIncomeChange}
-            />
-            Hoch
-          </label>
+          <label><input type="checkbox" name="low" checked={income.low} onChange={handleIncomeChange} /> Niedrig</label>
+          <label><input type="checkbox" name="medium" checked={income.medium} onChange={handleIncomeChange} /> Mittel</label>
+          <label><input type="checkbox" name="high" checked={income.high} onChange={handleIncomeChange} /> Hoch</label>
         </div>
       </div>
 
@@ -314,12 +167,14 @@ function App() {
       <div style={{ flexGrow: 1 }}>
         {view === 'map' && <EuropeMap />}
         {view === 'network' && <NetworkDiagram />}
+        {view === 'radar' && <RadarDiagram />}
+        {view === 'chart' && <StackedBarChart />}
       </div>
     </div>
   );
 }
 
-// 🔘 Styles
+// Styles
 const iconStyle = {
   width: '50px',
   height: '50px',
@@ -336,7 +191,7 @@ const dropdownStyle = {
   marginTop: '8px',
   padding: '5px',
   fontSize: '14px',
-  width: '100%'  // Gleiche Breite wie andere Filter
+  width: '100%'
 };
 
 export default App;
