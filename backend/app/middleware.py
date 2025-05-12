@@ -26,3 +26,15 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 
     df = pd.read_excel(excel_file)
     return df
+
+
+def get_political_orientation_by_country(data_frame: pd.DataFrame) -> pd.DataFrame:
+    """Provide for each country the percentage of political orientation.
+
+    Agrs:
+        data_frame (pandas.DataFrame): The ground data to filter through.
+
+    Returns:
+        For each country, a percentage of how many parties are left, center-left, right, etc.
+    """
+    ...
