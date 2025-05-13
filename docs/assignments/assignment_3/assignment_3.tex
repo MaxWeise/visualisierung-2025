@@ -1,9 +1,19 @@
 \section{Gui Implementation and Data Handling}
 
 \subsection*{a) Gui und Visualisierungstechniken}
-Abbildung~\ref{fig:landing-page} zeigt die Startseite der Visualisierungsanwendung.
-Oben links (1) kann über ein Dropdown ausgewählt werden, welche Fragestellung
-man visualisieren möchte (vgl. Abbildung~\ref{fig:dropdown-fragestellungen}).
+Abbildung~\ref{fig:landing-page} zeigt die Startseite der
+Visualisierungsanwendung. Sollten User das erste Mal die Anwendung öffnen, so
+erscheint ein Popup, welches eine Tour der Anwendung anbietet (siehe
+Abbildung~\ref{fig:landing-page-mit-tour}). Oben links (1) kann über ein
+Dropdown ausgewählt werden, welche Fragestellung man visualisieren möchte (vgl.
+Abbildung~\ref{fig:dropdown-fragestellungen}).
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=1\linewidth]{landing-page-tour.png}
+    \caption{Ein Popup, welches dem User eine Tour der Anwendung vorschlägt.}
+    \label{fig:landing-page-mit-tour}
+\end{figure}
 
 \begin{figure}[!ht]
     \centering
@@ -26,13 +36,28 @@ Rechts, ...) der stärksten Partei im Parlament visualisiert\footnote{Im
 Screenshot nicht gezeigt, da implementierung fehlt.}. Durch Klicken auf ein
 Land erhält man eine Detailansicht (4), welche die Bevölkerungszahl, die
 aktuelle Ausrichtung der regierenden Partei und die Veränderung zum Zeitpunkt
-vor der Covid-19 Pandemie aufzeigt. Ganz links im Bild (5) können weitere
-Ansichten und Diagrammtypen ausgewählt werden.
+vor der Covid-19 Pandemie aufzeigt. Weiterhin wird ein Netzdiagramm
+dargestellt, welches Metriken zur aktuellen Fragestellung sowie das aktuelle
+politische Spektrum des Parlaments darstellt.
+Abbildung~\ref{fig:detail-ansicht} zeigt die beschriebene Ansicht. Aufgrund von
+Implementierungsschwierigkeiten ist diese Darstellung noch nicht in der
+aktuellen Ansicht mit der Choropletenkarte enthalten. Dies wird jedoch
+nachgeholt.
 
-In Abbildung~\ref{fig:netzdiagramme} sind Daten visualisiert, welche thematisch
-zusammenpassen, in diesem Fall Vertrauen der Bevölkerung in politische Einrichtungen.
-Es werden Netzdiagramme verwendet, da hier mehrere Daten in einer Ansicht
-dargestellt werden können, um einen Gesamtüberblick zu bekommen. 
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[scale=1]{detailansicht.png}
+    \caption{Darstellung der Detailansicht.}
+    \label{fig:netzdiagramme}
+\end{figure}
+
+
+Ganz links im Bild (5) können weitere Ansichten und Diagrammtypen ausgewählt
+werden. In Abbildung~\ref{fig:netzdiagramme} sind Daten visualisiert, welche
+thematisch zusammenpassen, in diesem Fall Vertrauen der Bevölkerung in
+politische Einrichtungen. Es werden Netzdiagramme verwendet, da hier mehrere
+Daten in einer Ansicht dargestellt werden können, um einen Gesamtüberblick zu
+bekommen. 
 
 \begin{figure}[!ht]
     \centering
@@ -44,12 +69,13 @@ dargestellt werden können, um einen Gesamtüberblick zu bekommen.
 Duan et al.~\cite{duan.etal.2023} kritisiren an Netzdiagrammen, dass deren Form
 abhängig von der Anordnung der Achsen ist, was zu Fehlinterpretation oder
 bewusster Manipulation durch ändern der Achsenanordnung führen kann. Um diese
-Schwäche zu überwinden, wurde der Origamiplot vorgestellt (siehe Abbildung~\ref{fig:origamiplot}).
-Origamiplots sind sternförmige Abwandlungen von Netzdiagrammen, welche durch einfügen
-von Hilfsachsen zwischen den Hauptachsen erstellt werden. Auf den Hilfsachsen wird
-ein zusätzlicher Punkt abgetragen, welcher mit den benachbarten Punkten verbunden wird, was
-wiederum zu der markanten Sternform des Diagramms fürht. Diese Form ist nun nicht mehr
-so start von Änderungen bei der Anordnung der Achsen betroffen.
+Schwäche zu überwinden, wurde der Origamiplot vorgestellt (siehe
+Abbildung~\ref{fig:origamiplot}). Origamiplots sind sternförmige Abwandlungen
+von Netzdiagrammen, welche durch einfügen von Hilfsachsen zwischen den
+Hauptachsen erstellt werden. Auf den Hilfsachsen wird ein zusätzlicher Punkt
+abgetragen, welcher mit den benachbarten Punkten verbunden wird, was wiederum
+zu der markanten Sternform des Diagramms führt. Diese Form ist nun nicht mehr
+so stark von Änderungen bei der Anordnung der Achsen betroffen.
 
 \begin{figure}[!ht]
     \centering
@@ -59,7 +85,7 @@ so start von Änderungen bei der Anordnung der Achsen betroffen.
 \end{figure}
 
 Abbildung~\ref{fig:stacked-balken} stellt dar, welche politische Ausrichtung in
-einem Land zu welche Anteilen gewählt werden. Die Kategorien, in welche die
+einem Land zu welchen Anteilen gewählt werden. Die Kategorien, in welche die
 Parteien eingeteilt wurden sind hierbei \emph{Links, Mitte-Links, Mitte,
 Mitte-Rechts, Rechts}\footnote{Mehr dazu in
 Abschnitt~\ref{sec:datenverarbeitung}}.
@@ -67,7 +93,7 @@ Abschnitt~\ref{sec:datenverarbeitung}}.
 \begin{figure}[!ht]
     \centering
     \includegraphics[width=1.0\linewidth]{stacked-balken.png}
-    \caption{In den Balkendiagrammen ist abgebildet, welche politische Orientierungen in einem Land gwählt wurden.}
+    \caption{In den Balkendiagrammen ist abgebildet, welche politische Orientierungen in einem Land gewählt wurden.}
     \label{fig:stacked-balken}
 \end{figure}
 
@@ -76,12 +102,12 @@ Abschnitt~\ref{sec:datenverarbeitung}}.
 \subsubsection*{Erweiterungen seit der letzten Abgabe}\label{sec:erweiterungen-seit-abgabe-2}
 Das Tool wurde verglichen mit der Abgabe 2 erweitert. Zum einen, wird nicht nur
 die politische Stimmung in den europäischen Ländern visualisiert, es soll nun
-die Thematik aufgegriffen werden, wie die Covid-19 Pandemie zwischen 2020 und 2022
-verschiedene Bereiche des Lebens innerhalb der europäischen Ländern verändert hat.
-Es werden Antworten aus den Umfragen betrachtet und die Veränderunge der
-Werte von einem Zeitraum vor der Covid-19 Pandemie (Umfragezeitpunkt \emph{vor}
-2020) zu einem Zeitpunkt nach der Pandemie (Umfragezeitput 2023 oder später)
-Untersuchte Bereiche der ESS Studie sind:
+die Thematik aufgegriffen werden, wie die Covid-19 Pandemie zwischen 2020 und
+2022 verschiedene Bereiche des Lebens innerhalb der europäischen Ländern
+verändert hat. Es werden Antworten aus den Umfragen betrachtet und die
+Veränderunge der Werte von einem Zeitraum vor der Covid-19 Pandemie
+(Umfragezeitpunkt \emph{vor} 2020) zu einem Zeitpunkt nach der Pandemie
+(Umfragezeitpunkt 2023 oder später). Untersuchte Bereiche der ESS Studie sind:
 
 \begin{itemize}
     \item Vertrauen in politische Institutionen (Parlament, Rechtsystem, EU, ...)
@@ -95,16 +121,17 @@ Fachrichtungen Politik und Soziologie, sowie Journalisten.
 
 % TODO: Weitere Erweiterungen einfügen
 \subsubsection*{Mögliche Zukünftige Erweiterungen}
-Da der Datensatz der ESS sehr umfangreich ausfällt, ist durchaus denkbar, weitere
-Fragestellungen in die Visualisierungsanwendung aufzunehmen. Beispielsweise
-werden Daten erfasst, wie sehr sich eine befragte Person ihrem Heimatland oder
-Europa zugehörig fühlt. Weitere Datenpunkte beschäftigen sich mit Diskrimminierung
-und Migration oder Füchtlingsbewegungen.
+Da der Datensatz der ESS sehr umfangreich ausfällt, ist durchaus denkbar,
+weitere Fragestellungen in die Visualisierungsanwendung aufzunehmen.
+Beispielsweise werden Daten erfasst, wie sehr sich eine befragte Person ihrem
+Heimatland oder Europa zugehörig fühlt. Weitere Datenpunkte beschäftigen sich
+mit Diskrimminierung und Migration oder Füchtlingsbewegungen.
 
-Vorerst wird das Projekt auf die in Abschnitt~\ref{sec:erweiterungen-seit-abgabe-2}
-beschriebenen Fragestellungen begrenzt. Sollte im weiteren Verlauf des Projekts
-Zeit bestehen, die Anwendung entsprechend zu erweitern, kann dies mit den
-oben beschriebenen Daten gemacht werden.
+Vorerst wird das Projekt auf die in
+Abschnitt~\ref{sec:erweiterungen-seit-abgabe-2} beschriebenen Fragestellungen
+begrenzt. Sollte im weiteren Verlauf des Projekts Zeit bestehen, die Anwendung
+entsprechend zu erweitern, kann dies mit den oben beschriebenen Daten gemacht
+werden.
 
 \subsection*{c) Datenverarbeitung}\label{sec:datenverarbeitung}
 In diesem Abschnitt wird beschrieben, wie die Daten gespeichert und verarbeitet
@@ -119,37 +146,52 @@ zu interagieren.
 
 Das Backend stellt die Daten der ESS zur Verfügung. Über eine API können die
 Daten abgerufen werden. Für vorverarbeitete Datensätze (politische Landschaft,
-ausgewogene Ernährung) wird je ein Endpoint bereitgestellt, über welchen auf die
-Daten zugegriffen werden kann.
+ausgewogene Ernährung) wird je ein Endpoint bereitgestellt, über welchen auf
+die Daten zugegriffen werden kann.
 
 Beim Download des ESS-Datensatzes wurde eine Übersicht aller Kategorien und
 Variablen
-mitgeliefert:~\href{https://ess.sikt.no/en/datafile/242aaa39-3bbb-40f5-98bf-bfb1ce53d8ef}{ESS Data Portal}.
-Diese Übersicht gruppiert die Daten in Kategorien, beispielsweise \emph{Media
-and social trust}, \emph{Politics} oder \emph{Health and inequality}.
-Im Code ist eine Klasse \verb|Repository| definiert, welche diese Kategorien 
-abbildet, so dass im Code die gleiche Struktur der Daten erhalten wird, wie sie
-in der Übersicht definiert ist. Über die \verb|Repository| Klasse kann auf die
-ESS Daten zugegriffen werden.
+mitgeliefert:~\href{https://ess.sikt.no/en/datafile/242aaa39-3bbb-40f5-98bf-bfb1ce53d8ef}{ESS
+Data Portal}. Diese Übersicht gruppiert die Daten in Kategorien, beispielsweise
+\emph{Media and social trust}, \emph{Politics} oder \emph{Health and
+inequality}. Im Code ist eine Klasse \verb|Repository| definiert, welche diese
+Kategorien abbildet, so dass im Code die gleiche Struktur der Daten erhalten
+wird, wie sie in der Übersicht definiert ist. Über die \verb|Repository| Klasse
+kann auf die ESS Daten zugegriffen werden.
 
 \subsubsection*{Umfragedaten}
 Die Daten der Studie liegen als~\verb|.csv| Datei vor, so dass sie direkt
-eingelesen werden können. Nach dem Einlesen sind sie als~\verb|pandas.DataFrame|
-vorhanden.~\verb|pandas.DataFrame| sind Objekte, welche es ermöglichen, tabellenartige Strukturen
-direkt im Pythoncode verwenden zu können. Aus diesen~\verb|pandas.DataFrame| Objekten
-werden Daten zur Beantwortung der Fragestellungen direkt extrahiert.
+eingelesen werden können. Nach dem Einlesen sind sie
+als~\verb|pandas.DataFrame| vorhanden.~\verb|pandas.DataFrame| sind Objekte,
+welche es ermöglichen, tabellenartige Strukturen direkt im Pythoncode verwenden
+zu können. Aus diesen~\verb|pandas.DataFrame| Objekten werden Daten zur
+Beantwortung der Fragestellungen direkt extrahiert.
 
 \subsubsection*{Einordnung der Parteien}
 Im ESS-Datensatz ist hinterlegt, welche Partei in welchem Land wie oft gewählt
 wurde. Für jedes Land wurden die Parteien in ein Spektrum eingeordnet, welches
-die Werte \emph{Links, Mitte-Links, Mitte, Mitte-Rechts, Rechts} umfasst.
-Die Parteien wurden mit ihrer Zuordnung in einer Excel-Tabelle abgelegt, welche
-zum Start des Programms eingelesen wird. Aus diesen Daten werden die Balkendiagramme
-aus Abbildung~\ref{fig:stacked-balken} erstellt.
+die Werte \emph{Links, Mitte-Links, Mitte, Mitte-Rechts, Rechts} umfasst. Die
+Parteien wurden mit ihrer Zuordnung in einer Excel-Tabelle abgelegt, welche zum
+Start des Programms eingelesen wird. Aus diesen Daten werden die
+Balkendiagramme aus Abbildung~\ref{fig:stacked-balken} erstellt.
+
+\subparagraph{Anmerkung:} Die Einordnung der Parteien in ein lineares Spektrum,
+welches nur 5 Werte umfasst, ist höchstwahrscheinlich zu simpel, um eine
+korrekte und genaue Darstellung der politschen Landschaft eines Staates
+visualisieren zu können. Viele Parteien lassen sich auch nicht eindeutig in
+eindimensionale Kategorien wie Links, Rechts und Mitte einteilen, da sie im
+Diskurs aktueller Themen verschiedene Standpunkte und Ausrichtungen vertreten.
+Für den Großteil der Parteien funktioniert diese Einordnung jedoch hinreichend
+gut genug. Daher wurde diese Variante der Darstellung gewählt, da der Fokus
+nicht auf einer wissenschaftlich korrekten Auseinandersetzung mit der
+europäischen Politik liegt, sondern auf dem Erlernen von
+Visualisierungstechniken. Für den Fall, dass eine komplexere, genauere
+Dartstellung der europäischen Politik erforderlich ist, kann die entsprechende
+Darstellungsform in die Anwendung mit Aufgenommen werden.
 
 \subsubsection*{Normierung der Daten}
-Die Anzahl der Antwortmöglichkeiten bei den Fragen der Umfrage unterscheidet sich.
-Teilweise stehen den Teilnehmern 9-10 Antworten zur Auswahl, teilweise jedoch nur
-4-5 Antwortmöglichkeiten. Um in einem Netzdiagramm trotzdem die alle Datenpunkte
-darstellen zu können, werden die Daten auf die Anzahl der Auswahlmöglichkeiten
-normiert.
+Die Anzahl der Antwortmöglichkeiten bei den Fragen der Umfrage unterscheidet
+sich. Teilweise stehen den Teilnehmern 9-10 Antworten zur Auswahl, teilweise
+jedoch nur 4-5 Antwortmöglichkeiten. Um in einem Netzdiagramm trotzdem die alle
+Datenpunkte darstellen zu können, werden die Daten auf die Anzahl der
+Auswahlmöglichkeiten normiert.
