@@ -31,7 +31,9 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 
 
 def get_political_orientation_by_country(
-    data_frame: pd.DataFrame, country: countries.Countries
+    data_frame: pd.DataFrame,
+    country: countries.Countries,
+    column_name: countries.VotedForColumnName,
 ) -> dict[str, dict[str, float]]:
     """Provide for each country the percentage of political orientation.
 
@@ -39,29 +41,26 @@ def get_political_orientation_by_country(
         data_frame (pandas.DataFrame): The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
+        column_name (VotedForColumnName): The name of the column that holds
+            information about the voting pattern for a country.
 
     Returns:
         A JSON object, that specifies for a country which party has been voted
         for to which extend.
     """
 
-    # Mark all excluded values as "no data"
-    data_frame[countries.VotedForColumnName.AUSTRIA] = data_frame[
-        countries.VotedForColumnName.AUSTRIA
-    ].apply(lambda x: "no data" if x in {66, 77, 88, 99} else x)
-
-    normalized = data_frame[countries.VotedForColumnName.AUSTRIA].value_counts(
-        normalize=True,
-        # dropna=True,
+    # Mark all excluded values as "no data" to make summation simpler
+    data_frame[column_name.value] = data_frame[column_name.value].apply(
+        lambda x: "no data" if x in {66, 77, 88, 99} else x
     )
 
-    print(normalized.keys())
+    normalized = data_frame[column_name.value].value_counts(
+        normalize=True,
+    )
 
     ret = {}
     for key in normalized.keys():
         new_key = parties.austria.get(key, "no data")
         ret[new_key] = round(float(normalized[key]), 4)
 
-    print(f"{ret = }")
-
-    return {countries.Countries.AUSTRIA.value: ret}
+    return {country.value: ret}

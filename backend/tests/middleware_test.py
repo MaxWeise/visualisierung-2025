@@ -9,7 +9,7 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.parties.countries import Countries
+from app.parties.countries import Countries, VotedForColumnName
 import pandas as pd
 
 
@@ -17,8 +17,11 @@ import pandas as pd
 def test_parties() -> pd.DataFrame:
     return pd.DataFrame(
         {
-            "id": range(1, 31),
+            "id": range(1, 37),
             "prtvtdat": [
+                None,
+                None,
+                None,
                 1,
                 2,
                 3,
@@ -49,6 +52,9 @@ def test_parties() -> pd.DataFrame:
                 77,
                 88,
                 99,
+                None,
+                None,
+                None,
             ],
         }
     )
@@ -75,9 +81,8 @@ def test_get_party_information_file_not_found() -> None:
 def test_get_political_orientation_by_country(test_parties) -> None:
     """Test that the political orientation can be calculated per country."""
 
-    # NOTE: Dict equality genau dann, wenn alle keys vorhanden und auf gleichen Wert mappen
     actual = middleware.get_political_orientation_by_country(
-        test_parties, Countries.AUSTRIA
+        test_parties, Countries.AUSTRIA, VotedForColumnName.AUSTRIA
     )
 
     # Representation of the precentages for each party
@@ -93,6 +98,6 @@ def test_get_political_orientation_by_country(test_parties) -> None:
         "no data": 0.2668,
     }
 
-    actual_austria = actual.get("Austria", None)
+    actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == pytest.approx(expected, abs=1e-4)
