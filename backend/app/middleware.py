@@ -50,11 +50,6 @@ def get_political_orientation_by_country(
         countries.VotedForColumnName.AUSTRIA
     ].apply(lambda x: "no data" if x in {66, 77, 88, 99} else x)
 
-    # Convert Numerical representation into string representation.
-    # data_frame[countries.VotedForColumnName.AUSTRIA] = data_frame[
-    #     countries.VotedForColumnName.AUSTRIA
-    # ].apply(lambda x: parties.austria[x] if x in parties.austria.keys() else x)
-    #
     normalized = data_frame[countries.VotedForColumnName.AUSTRIA].value_counts(
         normalize=True,
         # dropna=True,

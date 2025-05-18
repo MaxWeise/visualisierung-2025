@@ -82,28 +82,17 @@ def test_get_political_orientation_by_country(test_parties) -> None:
 
     # Representation of the precentages for each party
     expected = {
-        "Austria": {
-            "SPÖ": 0.1,
-            "ÖVP": 0.1,
-            "FPÖ": 0.1,
-            "JETZT": 0.1,
-            "Grüne": 0.1,
-            "KPÖ": 0.1,
-            "NEOS": 0.0667,
-            "Other": 0.0667,
-            "no data": 0.2668,
-        }
+        "SPÖ": 0.1,
+        "ÖVP": 0.1,
+        "FPÖ": 0.1,
+        "JETZT": 0.1,
+        "Grüne": 0.1,
+        "KPÖ": 0.1,
+        "NEOS": 0.0667,
+        "Other": 0.0667,
+        "no data": 0.2668,
     }
 
-    actual_austria = actual.get("Austria")
+    actual_austria = actual.get("Austria", None)
     assert actual_austria
-
-    assert actual_austria["SPÖ"] == 0.1
-    assert actual_austria["ÖVP"] == 0.1
-    assert actual_austria["FPÖ"] == 0.1
-    assert actual_austria["JETZT"] == 0.1
-    assert actual_austria["Grüne"] == 0.1
-    assert actual_austria["KPÖ"] == 0.1
-    assert actual_austria["NEOS"] == pytest.approx(0.0667, abs=1e-4)
-    assert actual_austria["Other"] == pytest.approx(0.0667, abs=1e-4)
-    assert actual_austria["no data"] == pytest.approx(0.2668, abs=1e-4)
+    assert actual_austria == pytest.approx(expected, abs=1e-4)
