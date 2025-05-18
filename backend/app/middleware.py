@@ -4,13 +4,10 @@ Created: 10.05.2025
 @author: Max Weise
 """
 
-from enum import StrEnum
 import pathlib
 import pandas as pd
 
-
-class Countries(StrEnum):
-    AUSTRIA = "Austria"
+from app.parties import countries, parties
 
 
 def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
@@ -33,12 +30,8 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
     return df
 
 
-class _VotedForColumnName(StrEnum):
-    AUSTRIA = "prtvtdat"
-
-
 def get_political_orientation_by_country(
-    data_frame: pd.DataFrame, country: Countries
+    data_frame: pd.DataFrame, country: countries.Countries
 ) -> dict[str, dict[str, float]]:
     """Provide for each country the percentage of political orientation.
 
@@ -52,6 +45,28 @@ def get_political_orientation_by_country(
         for to which extend.
     """
 
-    return {
-        country.value: {}  # TODO: Change this empty dict to the correct dickt
-    }
+    # Mark all excluded values as "no data"
+    data_frame[countries.VotedForColumnName.AUSTRIA] = data_frame[
+        countries.VotedForColumnName.AUSTRIA
+    ].apply(lambda x: "no data" if x in {66, 77, 88, 99} else x)
+
+    # Convert Numerical representation into string representation.
+    # data_frame[countries.VotedForColumnName.AUSTRIA] = data_frame[
+    #     countries.VotedForColumnName.AUSTRIA
+    # ].apply(lambda x: parties.austria[x] if x in parties.austria.keys() else x)
+    #
+    normalized = data_frame[countries.VotedForColumnName.AUSTRIA].value_counts(
+        normalize=True,
+        # dropna=True,
+    )
+
+    print(normalized.keys())
+
+    ret = {}
+    for key in normalized.keys():
+        new_key = parties.austria.get(key, "no data")
+        ret[new_key] = round(float(normalized[key]), 4)
+
+    print(f"{ret = }")
+
+    return {countries.Countries.AUSTRIA.value: ret}

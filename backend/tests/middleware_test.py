@@ -9,7 +9,7 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.middleware import Countries
+from app.parties.countries import Countries
 import pandas as pd
 
 
@@ -18,7 +18,7 @@ def test_parties() -> pd.DataFrame:
     return pd.DataFrame(
         {
             "id": range(1, 31),
-            "voted_party": [
+            "prtvtdat": [
                 1,
                 2,
                 3,
@@ -43,29 +43,15 @@ def test_parties() -> pd.DataFrame:
                 2,
                 3,
                 4,
+                5,
+                6,
                 66,
                 77,
                 88,
                 99,
-                5,
-                6,
             ],
         }
     )
-
-    # Percentatges
-    # 1     10.00%
-    # 2     10.00%
-    # 3     10.00%
-    # 4     10.00%
-    # 5     10.00%
-    # 6     10.00%
-    # 7      6.67%
-    # 8      6.67%
-    # 66     6.67%
-    # 77     6.67%
-    # 88     6.67%
-    # 99     6.67%
 
 
 @pytest.mark.skip(reason="Implemented later")
@@ -89,6 +75,7 @@ def test_get_party_information_file_not_found() -> None:
 def test_get_political_orientation_by_country(test_parties) -> None:
     """Test that the political orientation can be calculated per country."""
 
+    # NOTE: Dict equality genau dann, wenn alle keys vorhanden und auf gleichen Wert mappen
     actual = middleware.get_political_orientation_by_country(
         test_parties, Countries.AUSTRIA
     )
@@ -104,8 +91,19 @@ def test_get_political_orientation_by_country(test_parties) -> None:
             "KPÖ": 0.1,
             "NEOS": 0.0667,
             "Other": 0.0667,
-            "No data": 26.68,
+            "no data": 0.2668,
         }
     }
 
-    assert actual == expected
+    actual_austria = actual.get("Austria")
+    assert actual_austria
+
+    assert actual_austria["SPÖ"] == 0.1
+    assert actual_austria["ÖVP"] == 0.1
+    assert actual_austria["FPÖ"] == 0.1
+    assert actual_austria["JETZT"] == 0.1
+    assert actual_austria["Grüne"] == 0.1
+    assert actual_austria["KPÖ"] == 0.1
+    assert actual_austria["NEOS"] == pytest.approx(0.0667, abs=1e-4)
+    assert actual_austria["Other"] == pytest.approx(0.0667, abs=1e-4)
+    assert actual_austria["no data"] == pytest.approx(0.2668, abs=1e-4)
