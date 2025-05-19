@@ -98,10 +98,44 @@ _finland = {
     24: "Other",
 }
 
+
+_france = {
+    1: "LO (Lutte Ouvrière)",
+    2: "NPA (Nouveau Parti Anti-Capitaliste)",
+    3: "NUPES (Nouvelle Union Populaire Ecologique et Sociale: FI, EELV, PCF, PS)",
+    4: "Un candidat divers gauche",
+    5: "Ensemble ! (LREM, MODEM et Horizons)",
+    6: "Les Républicains et l’UDI",
+    7: "l’Union pour la France (Debout la France, Les Patriotes et Génération Frexit)",
+    8: "Le Rassemblement national (ex Front National)",
+    9: "Reconquête !",
+    10: "Blanc",
+    11: "Nul",
+    31: "Autre",
+}
+
+
+_germany = {
+    1: "Christian Democratic Union/Christian Social Union (CDU/CSU)",
+    2: "Social Democratic Party (SPD)",
+    3: "The Left (Die Linke)",
+    4: "Alliance 90/The Greens (Bündnis 90/Die Grünen)",
+    5: "Free Democratic Party (FDP)",
+    6: "Alternative for Germany (AFD)",
+    7: "Free Voters (Freie Wähler)",
+    8: "Grassroots Democratic Party of Germany (dieBasis)",
+    9: "Party for Labour, Rule of Law, Animal Protection, Promotion of Elites and Grassroots Democratic Initiative (Die PARTEI)",
+    55: "Other",
+}
+
+
 available_parties = {
     Countries.AUSTRIA: _austria,
     Countries.BELGIUM: _belgium,
     Countries.CROATIA: _croatia,
     Countries.CYPRUS: _cyprus,
     Countries.FINLAND: _finland,
+    Countries.FRANCE: _france,
+    Countries.GERMANY_1: _germany,
+    Countries.GERMANY_2: _germany,
 }
