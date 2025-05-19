@@ -4,7 +4,9 @@ Created: 18.05.2025
 @author: Max Weise
 """
 
-austria = {
+from app.parties.countries import Countries
+
+_austria = {
     1: "SPÖ",
     2: "ÖVP",
     3: "FPÖ",
@@ -13,4 +15,29 @@ austria = {
     6: "KPÖ",
     7: "NEOS",
     8: "Other",
+}
+
+_belgium = {
+    1: "Groen!",
+    2: "CD&V",
+    3: "N-VA",
+    4: "Sp.a (Vooruit)",
+    5: "PVDA",
+    6: "Vlaams Belang",
+    7: "Open VLD",
+    8: "cdH (Les Engagés)",
+    9: "Ecolo",
+    10: "MR",
+    11: "PS",
+    12: "PTB",
+    13: "DéFI",
+    14: "Blank",
+    15: "Invalid",
+    16: "Other",
+}
+
+
+available_parties = {
+    Countries.AUSTRIA: _austria,
+    Countries.BELGIUM: _belgium,
 }

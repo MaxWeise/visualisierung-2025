@@ -9,14 +9,19 @@ from enum import StrEnum, auto
 
 class Countries(StrEnum):
     AUSTRIA = auto()
+    BELGIUM = auto()
 
 
 class VotedForColumnName(StrEnum):
     AUSTRIA = "prtvtdat"
+    BELGIUM = "prtvtebe"
 
     @staticmethod
     def get_column_name(country: Countries) -> "VotedForColumnName":
-        c = {Countries.AUSTRIA: VotedForColumnName.AUSTRIA}
+        c = {
+            Countries.AUSTRIA: VotedForColumnName.AUSTRIA,
+            Countries.BELGIUM: VotedForColumnName.BELGIUM,
+        }
         cn = c.get(country)
 
         if cn is None:

@@ -58,9 +58,12 @@ def get_political_orientation_by_country(
         normalize=True,
     )
 
+    current_party = parties.available_parties.get(country, None)
+    assert current_party, f"Country not known: {country}"
+
     ret = {}
     for key in normalized.keys():
-        new_key = parties.austria.get(key, "no data")
+        new_key = current_party.get(key, "no data")
         ret[new_key] = round(float(normalized[key]), 4)
 
     return {country.value: ret}
