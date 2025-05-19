@@ -71,9 +71,37 @@ _cyprus = {
 }
 
 
+_finland = {
+    1: "Social Democratic Party",
+    2: "The Centre Party",
+    3: "The National Coalition Party",
+    4: "The Swedish People's Party (SPP)",
+    5: "Christian Democrats",
+    6: "Green League",
+    7: "Left Alliance",
+    8: "True Finns",
+    9: "The Liberal Party - Freedom to Choose",
+    10: "Pirate Party",
+    11: "Animal Justice Party",
+    12: "Feminist Party",
+    13: "Citizens' Union",
+    14: "Finnish Reform Movement",
+    15: "Finnish People First",
+    16: "Movement Now",
+    17: "Open Party",
+    18: "Communist Party",
+    19: "Crystal Party",
+    20: "Power Belongs to the People",
+    21: "Freedom Alliance",
+    22: "Blue-and-Black Movement",
+    23: "För Åland",
+    24: "Other",
+}
+
 available_parties = {
     Countries.AUSTRIA: _austria,
     Countries.BELGIUM: _belgium,
     Countries.CROATIA: _croatia,
     Countries.CYPRUS: _cyprus,
+    Countries.FINLAND: _finland,
 }
