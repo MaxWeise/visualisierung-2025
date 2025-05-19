@@ -129,6 +129,104 @@ _germany = {
 }
 
 
+_greece = {
+    1: "ΝΔ",
+    2: "ΣΥΡΙΖΑ",
+    3: "ΚΙΝΑ.ΑΛ",
+    4: "ΚΚΕ",
+    5: "Ελληνική Λύση",
+    6: "Σπαρτιάτες",
+    7: "Νίκη",
+    8: "Πλεύση Ελευθερίας",
+    9: "Ανταρσία",
+    10: "Νεά Αριστερά",
+    11: "ΜέΡΑ25",
+    12: "ΛΑΟΣ",
+    13: "Οικολόγοι Πράσινοι",
+    14: "Δημιουργία Ξανά",
+    15: "Ένωση Κεντρώων",
+    32: "Invalid",
+    33: "Blank",
+}
+
+
+_hungary = {
+    1: "Ellenzéki Összefogás (DK-JOBBIK-LMP-MOMENTUM-MSZP-LMP-PÁRBESZÉD)",
+    2: "NÉP (Normális Élet Pártja)",
+    3: "MKKP (Magyar Kétfarkú Kutya Párt)",
+    4: "Momentum Mozgalom",
+    5: "Mi Hazánk",
+    6: "6 FIDESZ-KDNP (Fidesz Magyar Polgári Szövetség-Kereszténydemokrata Néppárt)",
+    55: "Other",
+}
+
+
+_iceland = {
+    1: "Ábyrga framtíð",
+    2: "Flokk fólksins",
+    3: "Framsóknarflokkinn",
+    4: "Frjálslynda lýðræðisflokkinn",
+    5: "Miðflokkinn",
+    6: "Pírata",
+    7: "Samfylkinguna",
+    8: "Sjálfstæðisflokkinn",
+    9: "Sósíalistaflokkurinn",
+    10: "Viðreisn",
+    11: "Vinstri hreyfinguna - grænt framboð",
+}
+
+_ireland = {
+    1: "Fianna Fáil",
+    2: "Fine Gael",
+    3: "Labour",
+    4: "Sinn Féin",
+    5: "Independent",
+    6: "Green Party",
+    7: "Socialist Party",
+    8: "Solidarity/People Before Profit (Solidarity/PBP)",
+    9: "RENUA Ireland",
+    10: "Aontu",
+    11: "Social Democrats",
+    12: "Other",
+}
+
+_italy = {
+    1: "Fratelli d'Italia",
+    2: "Partido Democratico (PD)",
+    3: "Movimento 5 Stelle",
+    4: "Lega",
+    5: "Forza Italia",
+    6: "Terzo Polo (Azione-Italia Viva)",
+    7: "Alleanza Verdi e Sinistra",
+    8: "+ Europa",
+    9: "Italexit",
+    10: "Unione Popolare",
+    11: "Italia Sovrana e Popolare",
+    31: "Altro",
+}
+
+_lithuania = {
+    1: "Political Party 'The Way of Courage' (DK)",
+    2: "Party 'Freedom and Justice' (LT)",
+    3: "Freedom Party (LP)",
+    4: "Lithuanian People's Party (LLP)",
+    5: "Homeland Union - Lithuanian Christian Democrats (TS-LKD)",
+    6: "Centre Party - Nationalists (CPT)",
+    7: "National Alliance (NS)",
+    8: "Electoral Action of Poles in Lithuania-Christian Families Alliance (LLRA-KSS)",
+    9: "Social Democratic Labour Party of Lithuania (LSDDP)",
+    10: "Union of Intergenerational Solidarity - Cohesion for Lithuania (KSSL)",
+    11: "Party 'Lithuania - For everyone' (LV)",
+    12: "Liberals' Movement of the Republic of Lithuania (LRLS)",
+    13: "Lithuanian Peasant and Greens Union (LVZS)",
+    14: "Lithuanian Greens Party (LZP)",
+    15: "Christian Union (KS)",
+    16: "Labour Party (DP)",
+    17: "Lithuanian Social Democratic Party (LSDP)",
+    18: "Political Party 'List of Lithuania' (LS)",
+    65: "Other",
+}
+
 available_parties = {
     Countries.AUSTRIA: _austria,
     Countries.BELGIUM: _belgium,
@@ -138,4 +236,12 @@ available_parties = {
     Countries.FRANCE: _france,
     Countries.GERMANY_1: _germany,
     Countries.GERMANY_2: _germany,
+    Countries.GREECE: _greece,
+    Countries.HUNGARY: _hungary,
+    Countries.ICELAND: _iceland,
+    Countries.IRELAND: _ireland,
+    Countries.ITALY: _italy,
+    Countries.LITHUANIA_1: _lithuania,
+    Countries.LITHUANIA_2: _lithuania,
+    Countries.LITHUANIA_3: _lithuania,
 }

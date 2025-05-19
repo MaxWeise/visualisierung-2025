@@ -16,6 +16,14 @@ class Countries(StrEnum):
     FRANCE = auto()
     GERMANY_1 = auto()
     GERMANY_2 = auto()
+    GREECE = auto()
+    HUNGARY = auto()
+    ICELAND = auto()
+    IRELAND = auto()
+    ITALY = auto()
+    LITHUANIA_1 = auto()
+    LITHUANIA_2 = auto()
+    LITHUANIA_3 = auto()
 
 
 class VotedForColumnName(StrEnum):
@@ -27,6 +35,14 @@ class VotedForColumnName(StrEnum):
     FRANCE = "prtvtffr"
     GERMANY_1 = "prtvgde1"
     GERMANY_2 = "prtvgde2"
+    GREECE = "prtvtegr"
+    HUNGARY = "prtvthhu"
+    ICELAND = "prtvteis"
+    IRELAND = "prtvteie"
+    ITALY = "prtvteit"
+    LITHUANIA_1 = "prtvclt1"
+    LITHUANIA_2 = "prtvclt2"
+    LITHUANIA_3 = "prtvclt3"
 
     @staticmethod
     def get_column_name(country: Countries) -> "VotedForColumnName":
@@ -39,6 +55,14 @@ class VotedForColumnName(StrEnum):
             Countries.FRANCE: VotedForColumnName.FRANCE,
             Countries.GERMANY_1: VotedForColumnName.GERMANY_1,
             Countries.GERMANY_2: VotedForColumnName.GERMANY_2,
+            Countries.GREECE: VotedForColumnName.GREECE,
+            Countries.HUNGARY: VotedForColumnName.HUNGARY,
+            Countries.ICELAND: VotedForColumnName.ICELAND,
+            Countries.IRELAND: VotedForColumnName.IRELAND,
+            Countries.ITALY: VotedForColumnName.ITALY,
+            Countries.LITHUANIA_1: VotedForColumnName.LITHUANIA_1,
+            Countries.LITHUANIA_2: VotedForColumnName.LITHUANIA_2,
+            Countries.LITHUANIA_3: VotedForColumnName.LITHUANIA_3,
         }
         cn = c.get(country)
 
