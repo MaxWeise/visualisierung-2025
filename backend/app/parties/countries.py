@@ -11,12 +11,14 @@ class Countries(StrEnum):
     AUSTRIA = auto()
     BELGIUM = auto()
     CROATIA = auto()
+    CYPRUS = auto()
 
 
 class VotedForColumnName(StrEnum):
     AUSTRIA = "prtvtdat"
     BELGIUM = "prtvtebe"
     CROATIA = "prtvtchr"
+    CYPRUS = "prtvtccy"
 
     @staticmethod
     def get_column_name(country: Countries) -> "VotedForColumnName":
@@ -24,6 +26,7 @@ class VotedForColumnName(StrEnum):
             Countries.AUSTRIA: VotedForColumnName.AUSTRIA,
             Countries.BELGIUM: VotedForColumnName.BELGIUM,
             Countries.CROATIA: VotedForColumnName.CROATIA,
+            Countries.CYPRUS: VotedForColumnName.CYPRUS,
         }
         cn = c.get(country)
 

@@ -51,8 +51,29 @@ _croatia = {
 }
 
 
+_cyprus = {
+    1: "Generation Change",
+    2: "Solidarity Movement (KINIMA ALLILEGII)",
+    3: "Famagusta for Cyprus",
+    4: "Progressive Party of Working People (AKEL)",
+    5: "Awakening 2020",
+    6: "Democratic Front (DIPA)",
+    7: "Democratic Party (DIKO)",
+    8: "Democratic Rally (DISY)",
+    9: "National Popular Front (ELAM)",
+    10: "Active Citizens – United Cypriot Hunters Movement",
+    11: "The Cyprus Green Party",
+    12: "Social Democrats (KS EDEK)",
+    13: "Animal Party Cyprus",
+    14: "Patriotic Coalition",
+    15: "People's Breath",
+    16: "Other",
+}
+
+
 available_parties = {
     Countries.AUSTRIA: _austria,
     Countries.BELGIUM: _belgium,
     Countries.CROATIA: _croatia,
+    Countries.CYPRUS: _cyprus,
 }
