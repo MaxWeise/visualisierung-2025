@@ -37,7 +37,22 @@ _belgium = {
 }
 
 
+_croatia = {
+    1: "HDZ, HSLS",
+    2: "Restart koalicija – SDP, HSS, HSU, SNAGA, GLAS, IDS, PGS",
+    3: "DP Miroslava Škore, Hrvatski suverenisti, Blok za Hrvatsku, HKS, Hrast, SU, Zelena Lista",
+    4: "Most",
+    5: "Možemo! - politička platforma, Zageb je naš, NL, RF, ORAH, Za Grad",
+    6: "SiP, Pametno, Fokus",
+    7: "Narodna stranka - Reformisti - Hrvatska seljačka stranka braće Radić, Stranka hrvatskih umirovljenika",
+    8: "HNS",
+    9: "SDSS",
+    10: "Other",
+}
+
+
 available_parties = {
     Countries.AUSTRIA: _austria,
     Countries.BELGIUM: _belgium,
+    Countries.CROATIA: _croatia,
 }
