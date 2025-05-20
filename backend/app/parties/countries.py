@@ -8,32 +8,107 @@ from enum import StrEnum, auto
 
 
 class Countries(StrEnum):
+    ALBANIA = auto()
     AUSTRIA = auto()
     BELGIUM = auto()
+    BULGARIA = auto()
     CROATIA = auto()
     CYPRUS = auto()
+    CZECHIA = auto()
+    ESTONIA = auto()
     FINLAND = auto()
     FRANCE = auto()
     GERMANY_1 = auto()
     GERMANY_2 = auto()
+    GEORGIA = auto()
     GREECE = auto()
     HUNGARY = auto()
     ICELAND = auto()
     IRELAND = auto()
+    ISRAEL = auto()
     ITALY = auto()
+    KOSOVO = auto()
+    LATVIA = auto()
     LITHUANIA_1 = auto()
     LITHUANIA_2 = auto()
     LITHUANIA_3 = auto()
+    MONTENEGRO = auto()
+    NORTH_MACEDONIA = auto()
+    LUXEMBOURG = auto()
     NETHERLANDS = auto()
     NORWAY = auto()
     POLAND = auto()
     PORTUGAL = auto()
+    ROMANIA = auto()
+    RUSSIA = auto()
     SERBIA = auto()
     SLOVENIA = auto()
     SPAIN = auto()
     SWEDEN = auto()
     SWISS = auto()
+    TURKEY = auto()
     UK = auto()
+    UKRAINA = auto()
+
+    @staticmethod
+    def get_country_name(key: str) -> "Countries":
+        """Get the country name from the ess naming scheme.
+
+        Args:
+            key (str): The short representation of country names from the
+                ess data set.
+
+        Returns:
+            An enum item that corresponds to the given name.
+        """
+        _countries = {
+            "AL": "albania",
+            "AT": "austria",
+            "BE": "belgium",
+            "BG": "bulgaria",
+            "CH": "switzerland",
+            "CY": "cyprus",
+            "CZ": "czechia",
+            "DE": "germany",
+            "DK": "denmark",
+            "EE": "estonia",
+            "ES": "spain",
+            "FI": "finland",
+            "FR": "france",
+            "GB": "united kingdom",
+            "GE": "georgia",
+            "GR": "greece",
+            "HR": "croatia",
+            "HU": "hungary",
+            "IE": "ireland",
+            "IS": "iceland",
+            "IL": "israel",
+            "IT": "italy",
+            "LT": "lithuania",
+            "LU": "luxembourg",
+            "LV": "latvia",
+            "ME": "montenegro",
+            "MK": "north macedonia",
+            "NL": "netherlands",
+            "NO": "norway",
+            "PL": "poland",
+            "PT": "portugal",
+            "RO": "romania",
+            "RS": "serbia",
+            "RU": "russian federation",
+            "SE": "sweden",
+            "SI": "slovenia",
+            "SK": "slovakia",
+            "TR": "turkey",
+            "UA": "ukraine",
+            "XK": "kosovo",
+        }
+        cn = _countries.get(key)
+
+        if cn is None:
+            raise KeyError("Key not found")
+
+        return Countries(cn)
 
 
 class VotedForColumnName(StrEnum):
