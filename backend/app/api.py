@@ -75,6 +75,10 @@ async def get_parties_political_information():
 @api.get("/data/parties/{country_name}")
 async def get_political_parties_by_country(country_name):
     """Get information about the voting for each country."""
+    """Get election results of a country.
+
+    Args:
+        country_name (str): The name of the country"""
     try:
         country_value = countries.Countries(country_name)
     except Exception as e:
