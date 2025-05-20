@@ -46,6 +46,21 @@ async def get_party_info_of_europe():
     A json object, that maps the results of the election (names
     of parties and election percentages).
     """
+    countries_ = [country for country in countries.Countries]
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_political_orientation_by_country(
+            DATA,
+            country,
+            countries.VotedForColumnName.get_column_name(country),
+        )
+        ret.update(data)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
 
 
 @api.get("/data/parties/orientation")
@@ -74,7 +89,6 @@ async def get_parties_political_information():
 
 @api.get("/data/parties/{country_name}")
 async def get_political_parties_by_country(country_name):
-    """Get information about the voting for each country."""
     """Get election results of a country.
 
     Args:
