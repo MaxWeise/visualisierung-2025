@@ -9,7 +9,7 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.parties.countries import Countries, VotedForColumnName
+from app.parties.countries import CountriesLongNames, VotedForColumnName
 import pandas as pd
 
 
@@ -66,23 +66,11 @@ def test_get_party_information() -> None:
     ...
 
 
-@pytest.mark.skip(reason="Implemented later")
-def test_get_party_information_file_not_found() -> None:
-    """Test for the retrieval of party information.
-
-    Given is a path that points to a non existent file,
-    When calling the function with this path,
-    Then the function should raise a FileNotFound error
-        and display an appropriate error message.
-    """
-    ...
-
-
 def test_get_political_orientation_by_country(test_parties) -> None:
     """Test that the political orientation can be calculated per country."""
 
     actual = middleware.get_political_orientation_by_country(
-        test_parties, Countries.AUSTRIA, VotedForColumnName.AUSTRIA
+        test_parties, CountriesLongNames.AUSTRIA, VotedForColumnName.AUSTRIA
     )
 
     # Representation of the precentages for each party
@@ -101,3 +89,13 @@ def test_get_political_orientation_by_country(test_parties) -> None:
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == pytest.approx(expected, abs=1e-4)
+
+
+@pytest.mark.skip(reason="Implemented later")
+def test_get_plitical_trust_by_country() -> None:
+    """Test that the data for political trust gets returned correctly."""
+
+    # expected = {}
+    # actual_austria = actual.get("austria", None)
+    # assert actual_austria
+    # assert actual_austria == pytest.approx(expected, abs=1e-4)

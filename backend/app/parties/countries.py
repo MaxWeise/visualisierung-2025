@@ -7,7 +7,7 @@ Created: 18.05.2025
 from enum import StrEnum, auto
 
 
-class Countries(StrEnum):
+class CountriesLongNames(StrEnum):
     ALBANIA = auto()
     AUSTRIA = auto()
     BELGIUM = auto()
@@ -50,65 +50,51 @@ class Countries(StrEnum):
     UK = auto()
     UKRAINA = auto()
 
-    @staticmethod
-    def get_country_name(key: str) -> "Countries":
-        """Get the country name from the ess naming scheme.
 
-        Args:
-            key (str): The short representation of country names from the
-                ess data set.
-
-        Returns:
-            An enum item that corresponds to the given name.
-        """
-        _countries = {
-            "AL": "albania",
-            "AT": "austria",
-            "BE": "belgium",
-            "BG": "bulgaria",
-            "CH": "switzerland",
-            "CY": "cyprus",
-            "CZ": "czechia",
-            "DE": "germany",
-            "DK": "denmark",
-            "EE": "estonia",
-            "ES": "spain",
-            "FI": "finland",
-            "FR": "france",
-            "GB": "united kingdom",
-            "GE": "georgia",
-            "GR": "greece",
-            "HR": "croatia",
-            "HU": "hungary",
-            "IE": "ireland",
-            "IS": "iceland",
-            "IL": "israel",
-            "IT": "italy",
-            "LT": "lithuania",
-            "LU": "luxembourg",
-            "LV": "latvia",
-            "ME": "montenegro",
-            "MK": "north macedonia",
-            "NL": "netherlands",
-            "NO": "norway",
-            "PL": "poland",
-            "PT": "portugal",
-            "RO": "romania",
-            "RS": "serbia",
-            "RU": "russian federation",
-            "SE": "sweden",
-            "SI": "slovenia",
-            "SK": "slovakia",
-            "TR": "turkey",
-            "UA": "ukraine",
-            "XK": "kosovo",
-        }
-        cn = _countries.get(key)
-
-        if cn is None:
-            raise KeyError("Key not found")
-
-        return Countries(cn)
+class CountryShortNames(StrEnum):
+    ALBANIA = "AL"
+    AUSTRIA = "AT"
+    BELGIUM = "BE"
+    BULGARIA = "BG"
+    SWISS = "CH"
+    CYPRUS = "CY"
+    CZECHIA = "CZ"
+    GERMANY_1 = "DE"
+    GERMANY_2 = "DE"
+    DENMARK = "DK"
+    ESTONIA = "EE"
+    SPAIN = "ES"
+    FINLAND = "FI"
+    FRANCE = "FR"
+    UK = "GB"
+    GEORGIA = "GE"
+    GREECE = "GR"
+    CROATIA = "HR"
+    HUNGARY = "HU"
+    IRELAND = "IE"
+    ICELAND = "IS"
+    ISRAEL = "IL"
+    ITALY = "IT"
+    LITHUANIA_1 = "LT"
+    LITHUANIA_2 = "LT"
+    LITHUANIA_3 = "LT"
+    LUXEMBOURG = "LU"
+    LATVIA = "LV"
+    MONTENEGRO = "ME"
+    NORTH_MACEDONIA = "MK"
+    NETHERLANDS = "NL"
+    NORWAY = "NO"
+    POLAND = "PL"
+    PORTUGAL = "PT"
+    ROMANIA = "RO"
+    SERBIA = "RS"
+    RUSSIA = "RU"
+    SWEDEN = "SE"
+    SLOVENIA = "SI"
+    SLOVAKIA = "SK"
+    TURKEY = "TR"
+    UKRAINE = "UA"
+    KOSOVO = "XK"
 
 
 class VotedForColumnName(StrEnum):
@@ -140,34 +126,34 @@ class VotedForColumnName(StrEnum):
     UK = "prtvtdgb"
 
     @staticmethod
-    def get_column_name(country: Countries) -> "VotedForColumnName":
+    def get_column_name(country: CountriesLongNames) -> "VotedForColumnName":
         c = {
-            Countries.AUSTRIA: VotedForColumnName.AUSTRIA,
-            Countries.BELGIUM: VotedForColumnName.BELGIUM,
-            Countries.CROATIA: VotedForColumnName.CROATIA,
-            Countries.CYPRUS: VotedForColumnName.CYPRUS,
-            Countries.FINLAND: VotedForColumnName.FINLAND,
-            Countries.FRANCE: VotedForColumnName.FRANCE,
-            Countries.GERMANY_1: VotedForColumnName.GERMANY_1,
-            Countries.GERMANY_2: VotedForColumnName.GERMANY_2,
-            Countries.GREECE: VotedForColumnName.GREECE,
-            Countries.HUNGARY: VotedForColumnName.HUNGARY,
-            Countries.ICELAND: VotedForColumnName.ICELAND,
-            Countries.IRELAND: VotedForColumnName.IRELAND,
-            Countries.ITALY: VotedForColumnName.ITALY,
-            Countries.LITHUANIA_1: VotedForColumnName.LITHUANIA_1,
-            Countries.LITHUANIA_2: VotedForColumnName.LITHUANIA_2,
-            Countries.LITHUANIA_3: VotedForColumnName.LITHUANIA_3,
-            Countries.NETHERLANDS: VotedForColumnName.NETHERLANDS,
-            Countries.NORWAY: VotedForColumnName.NORWAY,
-            Countries.POLAND: VotedForColumnName.POLAND,
-            Countries.PORTUGAL: VotedForColumnName.PORTUGAL,
-            Countries.SERBIA: VotedForColumnName.SERBIA,
-            Countries.SLOVENIA: VotedForColumnName.SLOVENIA,
-            Countries.SPAIN: VotedForColumnName.SPAIN,
-            Countries.SWEDEN: VotedForColumnName.SWEDEN,
-            Countries.SWISS: VotedForColumnName.SWISS,
-            Countries.UK: VotedForColumnName.UK,
+            CountriesLongNames.AUSTRIA: VotedForColumnName.AUSTRIA,
+            CountriesLongNames.BELGIUM: VotedForColumnName.BELGIUM,
+            CountriesLongNames.CROATIA: VotedForColumnName.CROATIA,
+            CountriesLongNames.CYPRUS: VotedForColumnName.CYPRUS,
+            CountriesLongNames.FINLAND: VotedForColumnName.FINLAND,
+            CountriesLongNames.FRANCE: VotedForColumnName.FRANCE,
+            CountriesLongNames.GERMANY_1: VotedForColumnName.GERMANY_1,
+            CountriesLongNames.GERMANY_2: VotedForColumnName.GERMANY_2,
+            CountriesLongNames.GREECE: VotedForColumnName.GREECE,
+            CountriesLongNames.HUNGARY: VotedForColumnName.HUNGARY,
+            CountriesLongNames.ICELAND: VotedForColumnName.ICELAND,
+            CountriesLongNames.IRELAND: VotedForColumnName.IRELAND,
+            CountriesLongNames.ITALY: VotedForColumnName.ITALY,
+            CountriesLongNames.LITHUANIA_1: VotedForColumnName.LITHUANIA_1,
+            CountriesLongNames.LITHUANIA_2: VotedForColumnName.LITHUANIA_2,
+            CountriesLongNames.LITHUANIA_3: VotedForColumnName.LITHUANIA_3,
+            CountriesLongNames.NETHERLANDS: VotedForColumnName.NETHERLANDS,
+            CountriesLongNames.NORWAY: VotedForColumnName.NORWAY,
+            CountriesLongNames.POLAND: VotedForColumnName.POLAND,
+            CountriesLongNames.PORTUGAL: VotedForColumnName.PORTUGAL,
+            CountriesLongNames.SERBIA: VotedForColumnName.SERBIA,
+            CountriesLongNames.SLOVENIA: VotedForColumnName.SLOVENIA,
+            CountriesLongNames.SPAIN: VotedForColumnName.SPAIN,
+            CountriesLongNames.SWEDEN: VotedForColumnName.SWEDEN,
+            CountriesLongNames.SWISS: VotedForColumnName.SWISS,
+            CountriesLongNames.UK: VotedForColumnName.UK,
         }
         cn = c.get(country)
 

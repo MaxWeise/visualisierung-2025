@@ -16,6 +16,9 @@ from app.parties import countries
 api = FastAPI()
 
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
+
+# NOTE: Es können bestimmte Spalten ausgewählt werden, um die Menge der
+#   gelesenen Attribute zu minimieren.
 DATA = pd.read_csv(DATA_FILE)
 
 
@@ -38,15 +41,45 @@ async def get_ess_data():
     return {"message": "api is live"}
 
 
+@api.get("/data/trust-in-politics/{country_name}")
+async def get_trust_in_parlament_by_contry(country_name):
+    """Request data that represents a countries trust in the parlament.
+
+    Args:
+        country_name (str): The name of the country
+
+    Returns:
+        A JSON object containing the fields Parlament, Legal System, Law,
+        Parties, EU
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_political_trust_by_country(
+        DATA, country_value, countries.VotedForColumnName.get_column_name(country_value)
+    )
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
+
+
 @api.get("/data/parties")
 async def get_party_info_of_europe():
     """Get the parties for each country in europe.
 
     Returns:
-    A json object, that maps the results of the election (names
-    of parties and election percentages).
+        A json object, that maps the results of the election (names
+        of parties and election percentages).
     """
-    countries_ = [country for country in countries.Countries]
+    countries_ = [country for country in countries.CountriesLongNames]
 
     ret = {}
     for country in countries_:
@@ -68,8 +101,8 @@ async def get_parties_political_information():
     """Get information about the political parties in for each country.
 
     Returns:
-    Tabular information about a country, its parties and their political
-    orientation (left, center-left, center, center-right, right).
+        Tabular information about a country, its parties and their political
+        orientation (left, center-left, center, center-right, right).
     """
     p = pathlib.Path("./data/ess_parties.xlsx")
 
@@ -92,18 +125,30 @@ async def get_political_parties_by_country(country_name):
     """Get election results of a country.
 
     Args:
-        country_name (str): The name of the country"""
+        country_name (str): The name of the country
+    """
     try:
-        country_value = countries.Countries(country_name)
-    except Exception as e:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
         return {
-            "status-code": fastapi.status.HTTP_204_NO_CONTENT,
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
             "data": None,
             "error": str(e),
         }
 
+    try:
+        voted_for_column_name = countries.VotedForColumnName.get_column_name(
+            country_value
+        )
+    except KeyError:
+        return {
+            "status-code": fastapi.status.HTTP_204_NO_CONTENT,
+            "data": None,
+            "error": f"There is not election data for country {country_value.value}",
+        }
+
     data = middleware.get_political_orientation_by_country(
-        DATA, country_value, countries.VotedForColumnName.get_column_name(country_value)
+        DATA, country_value, voted_for_column_name
     )
 
     return {

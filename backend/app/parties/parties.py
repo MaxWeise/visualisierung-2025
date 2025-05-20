@@ -4,7 +4,7 @@ Created: 18.05.2025
 @author: Max Weise
 """
 
-from app.parties.countries import Countries
+from app.parties.countries import CountriesLongNames
 
 _austria = {
     1: "SPÖ",
@@ -437,30 +437,30 @@ _united_kingdom = {
 }
 
 available_parties = {
-    Countries.AUSTRIA: _austria,
-    Countries.BELGIUM: _belgium,
-    Countries.CROATIA: _croatia,
-    Countries.CYPRUS: _cyprus,
-    Countries.FINLAND: _finland,
-    Countries.FRANCE: _france,
-    Countries.GERMANY_1: _germany,
-    Countries.GERMANY_2: _germany,
-    Countries.GREECE: _greece,
-    Countries.HUNGARY: _hungary,
-    Countries.ICELAND: _iceland,
-    Countries.IRELAND: _ireland,
-    Countries.ITALY: _italy,
-    Countries.LITHUANIA_1: _lithuania,
-    Countries.LITHUANIA_2: _lithuania,
-    Countries.LITHUANIA_3: _lithuania,
-    Countries.NETHERLANDS: _netherlands,
-    Countries.NORWAY: _norway,
-    Countries.POLAND: _poland,
-    Countries.PORTUGAL: _portugal,
-    Countries.SERBIA: _serbia,
-    Countries.SLOVENIA: _slovenia,
-    Countries.SPAIN: _spain,
-    Countries.SWEDEN: _sweden,
-    Countries.SWISS: _swiss,
-    Countries.UK: _united_kingdom,
+    CountriesLongNames.AUSTRIA: _austria,
+    CountriesLongNames.BELGIUM: _belgium,
+    CountriesLongNames.CROATIA: _croatia,
+    CountriesLongNames.CYPRUS: _cyprus,
+    CountriesLongNames.FINLAND: _finland,
+    CountriesLongNames.FRANCE: _france,
+    CountriesLongNames.GERMANY_1: _germany,
+    CountriesLongNames.GERMANY_2: _germany,
+    CountriesLongNames.GREECE: _greece,
+    CountriesLongNames.HUNGARY: _hungary,
+    CountriesLongNames.ICELAND: _iceland,
+    CountriesLongNames.IRELAND: _ireland,
+    CountriesLongNames.ITALY: _italy,
+    CountriesLongNames.LITHUANIA_1: _lithuania,
+    CountriesLongNames.LITHUANIA_2: _lithuania,
+    CountriesLongNames.LITHUANIA_3: _lithuania,
+    CountriesLongNames.NETHERLANDS: _netherlands,
+    CountriesLongNames.NORWAY: _norway,
+    CountriesLongNames.POLAND: _poland,
+    CountriesLongNames.PORTUGAL: _portugal,
+    CountriesLongNames.SERBIA: _serbia,
+    CountriesLongNames.SLOVENIA: _slovenia,
+    CountriesLongNames.SPAIN: _spain,
+    CountriesLongNames.SWEDEN: _sweden,
+    CountriesLongNames.SWISS: _swiss,
+    CountriesLongNames.UK: _united_kingdom,
 }
