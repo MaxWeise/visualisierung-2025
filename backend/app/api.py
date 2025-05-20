@@ -39,8 +39,23 @@ async def get_ess_data():
 
 
 @api.get("/data/parties")
-async def get_political_party_category():
-    """Get information about the political parties in for each country."""
+async def get_party_info_of_europe():
+    """Get the parties for each country in europe.
+
+    Returns:
+    A json object, that maps the results of the election (names
+    of parties and election percentages).
+    """
+
+
+@api.get("/data/parties/orientation")
+async def get_parties_political_information():
+    """Get information about the political parties in for each country.
+
+    Returns:
+    Tabular information about a country, its parties and their political
+    orientation (left, center-left, center, center-right, right).
+    """
     p = pathlib.Path("./data/ess_parties.xlsx")
 
     try:

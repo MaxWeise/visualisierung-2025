@@ -47,6 +47,11 @@ def get_political_orientation_by_country(
     Returns:
         A JSON object, that specifies for a country which party has been voted
         for to which extend.
+
+    Raises:
+        AssertionError: An assertion is used to catch errors in development.
+            This is turned off in production, as the error will be avoided
+            earlier on in the code.
     """
 
     # Mark all excluded values as "no data" to make summation simpler
