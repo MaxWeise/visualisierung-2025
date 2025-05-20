@@ -10,9 +10,13 @@ import fastapi
 
 import pandas as pd
 
-import app.middleware
+from app import middleware
+from app.parties import countries
 
 api = FastAPI()
+
+DATA_FILE = pathlib.Path("./data/ESS11.csv")
+DATA = pd.read_csv(DATA_FILE)
 
 
 @api.get("/")
@@ -40,7 +44,7 @@ async def get_political_party_category():
     p = pathlib.Path("./data/ess_parties.xlsx")
 
     try:
-        df1 = app.middleware.get_party_information(p)
+        df1 = middleware.get_party_information(p)
         return {
             "status-code": fastapi.status.HTTP_200_OK,
             "data": df1,  # type: ignore
@@ -51,3 +55,25 @@ async def get_political_party_category():
             "data": None,
             "error": str(e),
         }
+
+
+@api.get("/data/parties/{country_name}")
+async def get_political_parties_by_country(country_name):
+    """Get information about the voting for each country."""
+    try:
+        country_value = countries.Countries(country_name)
+    except Exception as e:
+        return {
+            "status-code": fastapi.status.HTTP_204_NO_CONTENT,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_political_orientation_by_country(
+        DATA, country_value, countries.VotedForColumnName.get_column_name(country_value)
+    )
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
