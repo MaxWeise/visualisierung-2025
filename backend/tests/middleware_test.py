@@ -9,7 +9,11 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.parties.countries import CountriesLongNames, VotedForColumnName
+from app.parties.countries import (
+    CountriesLongNames,
+    VotedForColumnName,
+    CountryShortNames,
+)
 import pandas as pd
 
 
@@ -92,10 +96,34 @@ def test_get_political_orientation_by_country(test_parties) -> None:
 
 
 @pytest.mark.skip(reason="Implemented later")
-def test_get_plitical_trust_by_country() -> None:
+def test_get_political_orientation_by_country_country_not_present(test_parties) -> None:
+    """Test that the function does not crash on wrong input"""
+    ...
+
+
+@pytest.fixture
+def test_data_political_trust() -> pd.DataFrame:
+    """Includes a subset of the ess11 data to be used as test sample."""
+    return pd.read_csv(
+        "./tests/test_assets/political_trust_testdata.csv", skipinitialspace=True
+    )
+
+
+def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
     """Test that the data for political trust gets returned correctly."""
 
-    # expected = {}
-    # actual_austria = actual.get("austria", None)
-    # assert actual_austria
-    # assert actual_austria == pytest.approx(expected, abs=1e-4)
+    actual = middleware.get_political_trust_by_country(
+        test_data_political_trust,
+        CountriesLongNames.AUSTRIA,
+        CountryShortNames.get_country_short_name(CountriesLongNames.AUSTRIA),
+    )
+    expected = {
+        "parlament": 4.5,
+        "legal-system": 4.5,
+        "party": 4.5,
+        "eu": 4.5,
+    }
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+
+    assert actual_austria.get("parlament") == expected.get("parlament")

@@ -74,10 +74,32 @@ def get_political_orientation_by_country(
     return {country.value: ret}
 
 
+def _calculate_parlament_trust(data: pd.DataFrame) -> float:
+    """Calculate the trust in parlament value for a given data set.
+
+    The dataframe must have the lable 'trstprl' present.
+    To calculate the the trust parameter the arithmetic average is used.
+
+    Args:
+        data (pandas.DataFrame): The dataframe that holds the data points.
+
+    Returns:
+        A floating point number indicating the average trust in the parlament.
+    """
+
+    print(data.info())
+
+    data_points: list[int] = list(data["trstprl"])
+
+    excluded_values = [77, 88, 99]
+    filtered = list(filter(lambda x: x not in excluded_values, data_points))
+    return sum(filtered) / len(filtered)
+
+
 def get_political_trust_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-    column_name: countries.VotedForColumnName,
+    column_name: countries.CountryShortNames,
 ) -> dict[str, dict[str, float]]:
     """Get data on political trust for each country.
 
@@ -92,3 +114,16 @@ def get_political_trust_by_country(
         A JSON object, that specifies for a country which party has been voted
         for to which extend.
     """
+    short_country_name = countries.CountryShortNames.get_country_short_name(country)
+    print(f"{short_country_name = }")
+    country_rows: pd.DataFrame = data_frame.loc[
+        data_frame["cntry"] == short_country_name.value
+    ]
+
+    trust_in_parlament = _calculate_parlament_trust(country_rows)
+
+    return {
+        country.value: {
+            "parlament": trust_in_parlament,
+        }
+    }
