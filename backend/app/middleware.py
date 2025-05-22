@@ -34,7 +34,7 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 def get_political_orientation_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-) -> dict[str, dict[str, float]]:
+) -> dict[str, dict[str, float] | None]:
     """Provide for each country the percentage of political orientation.
 
     Agrs:
@@ -53,7 +53,11 @@ def get_political_orientation_by_country(
             This is turned off in production, as the error will be avoided
             earlier on in the code.
     """
-    column_name = countries.VotedForColumnName.get_column_name(country)
+    try:
+        column_name = countries.VotedForColumnName.get_column_name(country)
+    except KeyError:
+        return {country.value: None}
+
     # Mark all excluded values as "no data" to make summation simpler
     data_frame[column_name.value] = data_frame[column_name.value].apply(
         lambda x: "no data" if x in {66, 77, 88, 99} else x
@@ -96,7 +100,7 @@ def _calculate_trust_metric(data: pd.DataFrame, col_label: str) -> float:
 def get_political_trust_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-) -> dict[str, dict[str, float]]:
+) -> dict[str, dict[str, float] | None]:
     """Get data on political trust for each country.
 
     Agrs:
@@ -114,6 +118,9 @@ def get_political_trust_by_country(
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]
+
+    if len(country_rows) == 0:
+        return {country.value: None}
 
     trust_in_parlament = _calculate_trust_metric(country_rows, "trstprl")
     trust_in_legal_system = _calculate_trust_metric(country_rows, "trstlgl")

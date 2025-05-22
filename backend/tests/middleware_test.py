@@ -95,10 +95,22 @@ def test_get_political_orientation_by_country(test_parties) -> None:
     assert actual_austria == pytest.approx(expected, abs=1e-4)
 
 
-@pytest.mark.skip(reason="Implemented later")
 def test_get_political_orientation_by_country_country_not_present(test_parties) -> None:
-    """Test that the function does not crash on wrong input"""
-    ...
+    """Test for the get_political_orientation_by_country function.
+
+    Given a country name that is not present in the data set,
+    When calling the function with that name,
+    Then a ValueError should be raised with an error message.
+    """
+
+    actual = middleware.get_political_orientation_by_country(
+        test_parties,
+        CountriesLongNames.ALBANIA,
+    )
+
+    expected = {"albania": None}
+
+    assert actual == expected
 
 
 @pytest.fixture
@@ -125,3 +137,23 @@ def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+def test_get_plitical_trust_by_country_country_not_availabel(
+    test_data_political_trust,
+) -> None:
+    """Test for the get_political_trust function.
+
+    Given the name of a country that is not listed in the dataset,
+    When calling the function with that name,
+    Then a ValueError should be raised with an error message.
+    """
+
+    actual = middleware.get_political_trust_by_country(
+        test_data_political_trust,
+        CountriesLongNames.ALBANIA,
+    )
+
+    expected = {"albania": None}
+
+    assert actual == expected

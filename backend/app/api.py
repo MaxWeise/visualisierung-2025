@@ -56,15 +56,11 @@ async def get_trust_in_parlament():
 
     ret = {}
     for country in countries_:
-        print(f"Now handling: {country.value = }")
-        try:
-            data = middleware.get_political_trust_by_country(
-                DATA,
-                country,
-            )
-            ret.update(data)
-        except ZeroDivisionError:
-            print(f"ZeroDevisionError while handling: {country.value = }")
+        data = middleware.get_political_trust_by_country(
+            DATA,
+            country,
+        )
+        ret.update(data)
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
@@ -110,8 +106,6 @@ async def get_party_info_of_europe():
     """
     countries_ = [country for country in countries.CountriesLongNames]
 
-    # TODO: Implement error handling for countries that do not have
-    #       election data present.
     ret = {}
     for country in countries_:
         data = middleware.get_political_orientation_by_country(
