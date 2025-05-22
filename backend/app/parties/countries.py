@@ -15,6 +15,7 @@ class CountriesLongNames(StrEnum):
     CROATIA = auto()
     CYPRUS = auto()
     CZECHIA = auto()
+    DENMARK = auto()
     ESTONIA = auto()
     FINLAND = auto()
     FRANCE = auto()
@@ -43,6 +44,7 @@ class CountriesLongNames(StrEnum):
     RUSSIA = auto()
     SERBIA = auto()
     SLOVENIA = auto()
+    SLOVAKIA = auto()
     SPAIN = auto()
     SWEDEN = auto()
     SWISS = auto()
@@ -93,8 +95,62 @@ class CountryShortNames(StrEnum):
     SLOVENIA = "SI"
     SLOVAKIA = "SK"
     TURKEY = "TR"
-    UKRAINE = "UA"
+    UKRAINA = "UA"
     KOSOVO = "XK"
+
+    @staticmethod
+    def get_country_short_name(country: CountriesLongNames) -> "CountryShortNames":
+        c = {
+            CountriesLongNames.ALBANIA: CountryShortNames.ALBANIA,
+            CountriesLongNames.AUSTRIA: CountryShortNames.AUSTRIA,
+            CountriesLongNames.BELGIUM: CountryShortNames.BELGIUM,
+            CountriesLongNames.BULGARIA: CountryShortNames.BULGARIA,
+            CountriesLongNames.CROATIA: CountryShortNames.CROATIA,
+            CountriesLongNames.CYPRUS: CountryShortNames.CYPRUS,
+            CountriesLongNames.CZECHIA: CountryShortNames.CZECHIA,
+            CountriesLongNames.DENMARK: CountryShortNames.DENMARK,
+            CountriesLongNames.ESTONIA: CountryShortNames.ESTONIA,
+            CountriesLongNames.FINLAND: CountryShortNames.FINLAND,
+            CountriesLongNames.FRANCE: CountryShortNames.FRANCE,
+            CountriesLongNames.GERMANY_1: CountryShortNames.GERMANY_1,
+            CountriesLongNames.GERMANY_2: CountryShortNames.GERMANY_2,
+            CountriesLongNames.GEORGIA: CountryShortNames.GEORGIA,
+            CountriesLongNames.GREECE: CountryShortNames.GREECE,
+            CountriesLongNames.HUNGARY: CountryShortNames.HUNGARY,
+            CountriesLongNames.ICELAND: CountryShortNames.ICELAND,
+            CountriesLongNames.IRELAND: CountryShortNames.IRELAND,
+            CountriesLongNames.ISRAEL: CountryShortNames.ISRAEL,
+            CountriesLongNames.ITALY: CountryShortNames.ITALY,
+            CountriesLongNames.KOSOVO: CountryShortNames.KOSOVO,
+            CountriesLongNames.LATVIA: CountryShortNames.LATVIA,
+            CountriesLongNames.LITHUANIA_1: CountryShortNames.LITHUANIA_1,
+            CountriesLongNames.LITHUANIA_2: CountryShortNames.LITHUANIA_2,
+            CountriesLongNames.LITHUANIA_3: CountryShortNames.LITHUANIA_3,
+            CountriesLongNames.MONTENEGRO: CountryShortNames.MONTENEGRO,
+            CountriesLongNames.NORTH_MACEDONIA: CountryShortNames.NORTH_MACEDONIA,
+            CountriesLongNames.LUXEMBOURG: CountryShortNames.LUXEMBOURG,
+            CountriesLongNames.NETHERLANDS: CountryShortNames.NETHERLANDS,
+            CountriesLongNames.NORWAY: CountryShortNames.NORWAY,
+            CountriesLongNames.POLAND: CountryShortNames.POLAND,
+            CountriesLongNames.PORTUGAL: CountryShortNames.PORTUGAL,
+            CountriesLongNames.ROMANIA: CountryShortNames.ROMANIA,
+            CountriesLongNames.RUSSIA: CountryShortNames.RUSSIA,
+            CountriesLongNames.SERBIA: CountryShortNames.SERBIA,
+            CountriesLongNames.SLOVENIA: CountryShortNames.SLOVENIA,
+            CountriesLongNames.SLOVAKIA: CountryShortNames.SLOVAKIA,
+            CountriesLongNames.SPAIN: CountryShortNames.SPAIN,
+            CountriesLongNames.SWEDEN: CountryShortNames.SWEDEN,
+            CountriesLongNames.SWISS: CountryShortNames.SWISS,
+            CountriesLongNames.TURKEY: CountryShortNames.TURKEY,
+            CountriesLongNames.UK: CountryShortNames.UK,
+            CountriesLongNames.UKRAINA: CountryShortNames.UKRAINA,
+        }
+        cn = c.get(country)
+
+        if cn is None:
+            raise KeyError("Key not found")
+
+        return cn
 
 
 class VotedForColumnName(StrEnum):
