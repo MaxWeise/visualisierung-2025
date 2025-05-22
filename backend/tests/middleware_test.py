@@ -124,5 +124,4 @@ def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
     }
     actual_austria = actual.get("austria", None)
     assert actual_austria
-
-    assert actual_austria.get("parlament") == expected.get("parlament")
+    assert actual_austria == expected

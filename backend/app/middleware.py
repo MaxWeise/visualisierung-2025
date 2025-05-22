@@ -74,19 +74,19 @@ def get_political_orientation_by_country(
     return {country.value: ret}
 
 
-def _calculate_parlament_trust(data: pd.DataFrame) -> float:
-    """Calculate the trust in parlament value for a given data set.
+def _calculate_trust_metric(data: pd.DataFrame, col_label: str) -> float:
+    """Calculate a trust metric for a given data set.
 
-    The dataframe must have the lable 'trstprl' present.
     To calculate the the trust parameter the arithmetic average is used.
 
     Args:
         data (pandas.DataFrame): The dataframe that holds the data points.
+        col_label (str): The name of the string.
 
     Returns:
-        A floating point number indicating the average trust in the parlament.
+        A floating point number indicating the average of the trust metric.
     """
-    data_points: list[int] = list(data["trstprl"])
+    data_points: list[int] = list(data[col_label])
 
     excluded_values = [77, 88, 99]
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
@@ -115,10 +115,16 @@ def get_political_trust_by_country(
         data_frame["cntry"] == short_country_name.value
     ]
 
-    trust_in_parlament = _calculate_parlament_trust(country_rows)
+    trust_in_parlament = _calculate_trust_metric(country_rows, "trstprl")
+    trust_in_legal_system = _calculate_trust_metric(country_rows, "trstlgl")
+    trust_in_party = _calculate_trust_metric(country_rows, "trstprt")
+    trust_in_eu = _calculate_trust_metric(country_rows, "trstep")
 
     return {
         country.value: {
             "parlament": trust_in_parlament,
+            "legal-system": trust_in_legal_system,
+            "party": trust_in_party,
+            "eu": trust_in_eu,
         }
     }
