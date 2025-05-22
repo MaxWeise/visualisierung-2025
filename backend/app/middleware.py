@@ -34,7 +34,6 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 def get_political_orientation_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-    column_name: countries.VotedForColumnName,
 ) -> dict[str, dict[str, float]]:
     """Provide for each country the percentage of political orientation.
 
@@ -54,7 +53,7 @@ def get_political_orientation_by_country(
             This is turned off in production, as the error will be avoided
             earlier on in the code.
     """
-
+    column_name = countries.VotedForColumnName.get_column_name(country)
     # Mark all excluded values as "no data" to make summation simpler
     data_frame[column_name.value] = data_frame[column_name.value].apply(
         lambda x: "no data" if x in {66, 77, 88, 99} else x

@@ -61,9 +61,7 @@ async def get_trust_in_parlament_by_contry(country_name):
             "error": str(e),
         }
 
-    data = middleware.get_political_trust_by_country(
-        DATA, country_value, countries.VotedForColumnName.get_column_name(country_value)
-    )
+    data = middleware.get_political_trust_by_country(DATA, country_value)
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
@@ -86,7 +84,6 @@ async def get_party_info_of_europe():
         data = middleware.get_political_orientation_by_country(
             DATA,
             country,
-            countries.VotedForColumnName.get_column_name(country),
         )
         ret.update(data)
 
@@ -136,20 +133,7 @@ async def get_political_parties_by_country(country_name):
             "error": str(e),
         }
 
-    try:
-        voted_for_column_name = countries.VotedForColumnName.get_column_name(
-            country_value
-        )
-    except KeyError:
-        return {
-            "status-code": fastapi.status.HTTP_204_NO_CONTENT,
-            "data": None,
-            "error": f"There is not election data for country {country_value.value}",
-        }
-
-    data = middleware.get_political_orientation_by_country(
-        DATA, country_value, voted_for_column_name
-    )
+    data = middleware.get_political_orientation_by_country(DATA, country_value)
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,

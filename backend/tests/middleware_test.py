@@ -70,7 +70,7 @@ def test_get_political_orientation_by_country(test_parties) -> None:
     """Test that the political orientation can be calculated per country."""
 
     actual = middleware.get_political_orientation_by_country(
-        test_parties, CountriesLongNames.AUSTRIA, VotedForColumnName.AUSTRIA
+        test_parties, CountriesLongNames.AUSTRIA
     )
 
     # Representation of the precentages for each party
