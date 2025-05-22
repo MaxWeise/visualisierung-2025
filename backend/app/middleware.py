@@ -86,9 +86,6 @@ def _calculate_parlament_trust(data: pd.DataFrame) -> float:
     Returns:
         A floating point number indicating the average trust in the parlament.
     """
-
-    print(data.info())
-
     data_points: list[int] = list(data["trstprl"])
 
     excluded_values = [77, 88, 99]
@@ -99,7 +96,6 @@ def _calculate_parlament_trust(data: pd.DataFrame) -> float:
 def get_political_trust_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-    column_name: countries.CountryShortNames,
 ) -> dict[str, dict[str, float]]:
     """Get data on political trust for each country.
 
@@ -115,7 +111,6 @@ def get_political_trust_by_country(
         for to which extend.
     """
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
-    print(f"{short_country_name = }")
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]

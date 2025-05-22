@@ -115,7 +115,6 @@ def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
     actual = middleware.get_political_trust_by_country(
         test_data_political_trust,
         CountriesLongNames.AUSTRIA,
-        CountryShortNames.get_country_short_name(CountriesLongNames.AUSTRIA),
     )
     expected = {
         "parlament": 4.5,
