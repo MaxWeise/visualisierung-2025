@@ -41,6 +41,37 @@ async def get_ess_data():
     return {"message": "api is live"}
 
 
+@api.get("/data/trust-in-politics/")
+async def get_trust_in_parlament():
+    """Request data that represents a countries trust in the parlament.
+
+    Args:
+        country_name (str): The name of the country
+
+    Returns:
+        A JSON object containing the fields Parlament, Legal System, Law,
+        Parties, EU
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+
+    ret = {}
+    for country in countries_:
+        print(f"Now handling: {country.value = }")
+        try:
+            data = middleware.get_political_trust_by_country(
+                DATA,
+                country,
+            )
+            ret.update(data)
+        except ZeroDivisionError:
+            print(f"ZeroDevisionError while handling: {country.value = }")
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
+
+
 @api.get("/data/trust-in-politics/{country_name}")
 async def get_trust_in_parlament_by_contry(country_name):
     """Request data that represents a countries trust in the parlament.
@@ -79,6 +110,8 @@ async def get_party_info_of_europe():
     """
     countries_ = [country for country in countries.CountriesLongNames]
 
+    # TODO: Implement error handling for countries that do not have
+    #       election data present.
     ret = {}
     for country in countries_:
         data = middleware.get_political_orientation_by_country(
