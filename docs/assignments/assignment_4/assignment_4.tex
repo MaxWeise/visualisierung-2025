@@ -1,0 +1,35 @@
+\section{Implementierung der Visualisierungsanwendung}\label{sec:implementierung}
+
+\subsection{Softwareentwurf}\label{sec:softwareentwurf}
+Die Anwendung ist in eine Frontend und ein Backend unterteilt. Das Frontend
+stellt eine GUI zu Verfügung, in welcher die Visualisierungsforment dargestellt
+werden und über welche Nutzer:innen mit den Daten interagieren können.
+Abbildung~\ref{fig:verteilungssicht} zeigt die Verteilungssicht der Anwendung.
+Frontend und Backend werden als getrennte Systeme implementiert und in separaten
+Docker-Containern angeboten.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.5]{verteilungssicht.png}
+    \caption{Ansicht der Komponenten der Visualisierungsanwendung.}
+    \label{fig:verteilungssicht}
+\end{figure}
+
+In Abbildung~\ref{fig:komponentensicht} ist die Komponentensicht des Backends
+dargestellt. Die Komponenten \verb|api| definiert die HTTP Schnittstelle und
+stellt die Endpunkte bereit, mit welcher die Daten aus dem Datensatz angefraget
+werden können. In der Komponente \verb|middleware| ist die Geschäftslogig 
+enthalten. Hier werden die Daten abgerufen und entsprechend des gesendeten
+HTTP-Requests gefiltert. Neben dem eigentlichen Datensatz sind weitere
+Datensätze in der abgelegt, welche als Lookup-Tabellen verwendet werden, um
+beispielsweise den im ESS11 Datensatz aufgezählten Parteien eine politische
+Orientierung zuordnen zu können. Alle Lookup-Tabellen wurden eigens erstellt
+und sind keine Teilmengen des ESS Datensatzes.
+
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.5]{komponentensicht.png}
+    \caption{Ansicht der Komponenten der Visualisierungsanwendung.}
+    \label{fig:komponentensicht}
+\end{figure}
+
