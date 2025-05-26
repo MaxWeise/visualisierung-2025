@@ -9,11 +9,7 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.parties.countries import (
-    CountriesLongNames,
-    VotedForColumnName,
-    CountryShortNames,
-)
+from app.parties.countries import CountriesLongNames
 import pandas as pd
 
 
@@ -157,3 +153,26 @@ def test_get_plitical_trust_by_country_country_not_availabel(
     expected = {"albania": None}
 
     assert actual == expected
+
+
+@pytest.fixture
+def happyness_test_data() -> pd.DataFrame:
+    """A dataframe containing happyness data."""
+    return pd.read_csv(
+        "./tests/test_assets/happyness_testdata.csv", skipinitialspace=True
+    )
+
+
+def test_get_happyness_data(happyness_test_data) -> None:
+    """Test for the get_happyness data."""
+    expected = {
+        "general-happyness": 0.45,
+        "subjective-health": 0.4,
+        "social-meetings": 0.34,
+        "social-activities": 0.4,
+        "feeling-safe-alone-in-dark": 0.325,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
