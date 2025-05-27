@@ -96,7 +96,7 @@ def test_get_political_orientation_by_country_country_not_present(test_parties) 
 
     Given a country name that is not present in the data set,
     When calling the function with that name,
-    Then a ValueError should be raised with an error message.
+    Then the JSON object should hold a None value for the country.
     """
 
     actual = middleware.get_political_orientation_by_country(
@@ -142,7 +142,7 @@ def test_get_plitical_trust_by_country_country_not_availabel(
 
     Given the name of a country that is not listed in the dataset,
     When calling the function with that name,
-    Then a ValueError should be raised with an error message.
+    Then the JSON object should hold a None value for the country.
     """
 
     actual = middleware.get_political_trust_by_country(
@@ -156,23 +156,49 @@ def test_get_plitical_trust_by_country_country_not_availabel(
 
 
 @pytest.fixture
-def happyness_test_data() -> pd.DataFrame:
-    """A dataframe containing happyness data."""
+def happiness_test_data() -> pd.DataFrame:
+    """A dataframe containing happiness data."""
     return pd.read_csv(
         "./tests/test_assets/happyness_testdata.csv", skipinitialspace=True
     )
 
 
-def test_get_happyness_data(happyness_test_data) -> None:
-    """Test for the get_happyness data."""
+def test_get_happiness_data_by_country(happiness_test_data) -> None:
+    """Test for the get_happiness_by_country data."""
+
+    actual = middleware.get_happiness_by_country(
+        happiness_test_data,
+        CountriesLongNames.AUSTRIA,
+    )
+
     expected = {
-        "general-happyness": 0.45,
-        "subjective-health": 0.4,
-        "social-meetings": 0.34,
-        "social-activities": 0.4,
-        "feeling-safe-alone-in-dark": 0.325,
+        "general-happiness": 0.5,
+        "subjective-health": 0.5,
+        "social-meetings": 0.4,
+        "social-activities": 0.5,
+        "feeling-safe-alone-in-dark": 0.43,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+def test_get_happyness_by_country_country_not_availabel(
+    happiness_test_data,
+) -> None:
+    """Test for the get_happyness_by_country function.
+
+    Given the name of a country that is not listed in the dataset,
+    When calling the function with that name,
+    Then the JSON object should hold a None value for the country.
+    """
+
+    actual = middleware.get_happiness_by_country(
+        happiness_test_data,
+        CountriesLongNames.ALBANIA,
+    )
+
+    expected = {"albania": None}
+
+    assert actual == expected

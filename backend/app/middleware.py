@@ -5,7 +5,6 @@ Created: 10.05.2025
 """
 
 import pathlib
-from typing import Any
 import pandas as pd
 
 from app.parties import countries, parties
@@ -107,8 +106,6 @@ def get_political_trust_by_country(
         data_frame (pandas.DataFrame): The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
-        column_name (VotedForColumnName): The name of the column that holds
-            information about the voting pattern for a country.
 
     Returns:
         A JSON object, that specifies for a country which party has been voted
@@ -133,5 +130,85 @@ def get_political_trust_by_country(
             "legal-system": trust_in_legal_system,
             "party": trust_in_party,
             "eu": trust_in_eu,
+        }
+    }
+
+
+def _calculate_happiness_metrics(
+    data: pd.DataFrame, col_label: str, excluded_values: list[int]
+) -> float:
+    """Calculate a happiness metric for a given data set.
+
+    The scales for each metric in the dataset differ. To make the metrics
+    comparable, each metric is normalised using the min-max-scaling:
+    https://en.wikipedia.org/wiki/Feature_scaling#Rescaling_(min-max_normalization)
+    This scales scales the values to a range between [0,1].
+    To compute the average, the arithmetic average is used.
+
+    Args:
+        data (pandas.DataFrame): The dataframe that holds the data points.
+        col_label (str): The name of the string.
+        excluded_values (list[int]): The values that indicate "no data" the
+            dataset. Each metric defines it's own excluded values.
+
+    Returns:
+        A floating point number indicating the average of the happiness metric.
+    """
+    data_points: list[int] = list(data[col_label])
+    filtered = list(filter(lambda x: x not in excluded_values, data_points))
+
+    print(f"{filtered = }")
+
+    # scale the values
+    sum = 0
+    for num in filtered:
+        x_scaled = (num - min(filtered)) / (max(filtered) - min(filtered))
+        sum += x_scaled
+
+    # sum the values and compute the average
+
+    return round(sum / len(filtered), 2)
+
+
+def get_happiness_by_country(
+    data_frame: pd.DataFrame,
+    country: countries.CountriesLongNames,
+) -> dict[str, dict[str, float] | None]:
+    """Get data on subjective happiness for each country.
+
+    Agrs:
+        data_frame (pandas.DataFrame): The ground data to filter through.
+        country (Countries): String representation of the country that should
+            be filtered for.
+
+    Returns:
+        A JSON object with the columns "general-happiness", "subjective-health",
+        "social-meetings", "social-activities", "feeling-safe-alone-in-dark".
+    """
+    short_country_name = countries.CountryShortNames.get_country_short_name(country)
+    country_rows: pd.DataFrame = data_frame.loc[
+        data_frame["cntry"] == short_country_name.value
+    ]
+
+    if len(country_rows) == 0:
+        return {country.value: None}
+
+    return {
+        country.value: {
+            "general-happiness": _calculate_happiness_metrics(
+                country_rows, "happy", [77, 88, 99]
+            ),
+            "subjective-health": _calculate_happiness_metrics(
+                country_rows, "health", [7, 8, 9]
+            ),
+            "social-meetings": _calculate_happiness_metrics(
+                country_rows, "sclmeet", [77, 88, 99]
+            ),
+            "social-activities": _calculate_happiness_metrics(
+                country_rows, "sclact", [7, 8, 9]
+            ),
+            "feeling-safe-alone-in-dark": _calculate_happiness_metrics(
+                country_rows, "aesfdrk", [7, 8, 9]
+            ),
         }
     }
