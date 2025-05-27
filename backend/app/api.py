@@ -166,3 +166,51 @@ async def get_political_parties_by_country(country_name):
         "status-code": fastapi.status.HTTP_200_OK,
         "data": data,
     }
+
+
+@api.get("/data/happiness")
+async def get_happiness():
+    """Get happiness data for every available country.
+
+    Returns:
+        A JSON object that shows metrics about the happiness for each
+        country.
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_happiness_by_country(
+            DATA,
+            country,
+        )
+        ret.update(data)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
+
+
+@api.get("/data/happiness/{country_name}")
+async def get_happiness_by_country(country_name):
+    """Get happiness data by country.
+
+    Args:
+        country_name (str): The name of the country
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_happiness_by_country(DATA, country_value)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
