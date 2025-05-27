@@ -6,6 +6,7 @@ Created: 10.05.2025
 
 import pathlib
 import pandas as pd
+from pandas.core.frame import functools
 
 from app.parties import countries, parties
 
@@ -134,6 +135,20 @@ def get_political_trust_by_country(
     }
 
 
+def _min_max_sclaer(x: int, x_min: int, x_max: int) -> float:
+    """Scale a value to a value between 0 and 1.
+
+    Args:
+        x (int): The value to scale.
+        x_min (int): The lower bound of the scale.
+        x_max (int): The upper bound of the scale.
+
+    Returns:
+        A scaled value between 0 and 1.
+    """
+    return (x - x_min) / (x_max - x_min)
+
+
 def _calculate_happiness_metrics(
     data: pd.DataFrame, col_label: str, excluded_values: list[int]
 ) -> float:
@@ -156,18 +171,14 @@ def _calculate_happiness_metrics(
     """
     data_points: list[int] = list(data[col_label])
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
+    scaler = functools.partial(
+        _min_max_sclaer, x_min=min(filtered), x_max=max(filtered)
+    )
 
-    print(f"{filtered = }")
+    scaled: map[float] = map(scaler, filtered)
+    s: float = sum(scaled)
 
-    # scale the values
-    sum = 0
-    for num in filtered:
-        x_scaled = (num - min(filtered)) / (max(filtered) - min(filtered))
-        sum += x_scaled
-
-    # sum the values and compute the average
-
-    return round(sum / len(filtered), 2)
+    return round(s / len(filtered), 2)
 
 
 def get_happiness_by_country(
