@@ -8,25 +8,11 @@ import pathlib
 from fastapi import FastAPI
 import fastapi
 import uvicorn
-import datetime
 
 import pandas as pd
 
 from app import middleware
 from app.parties import countries
-import logging
-
-logger = logging.getLogger(__name__)
-formatter = logging.Formatter(fmt="%(asctime)s [%(levelname)s] %(message)s")
-
-now = datetime.datetime.now()
-file_handler = logging.FileHandler(
-    f"{now:%Y-%m-%d_%H:%M:%S}_app.log", mode="a+", encoding="utf-8"
-)
-file_handler.setFormatter(formatter)
-logger.addHandler(file_handler)
-
-logger.setLevel(logging.INFO)
 
 api = FastAPI()
 
@@ -34,7 +20,6 @@ DATA_FILE = pathlib.Path("./data/ESS11.csv")
 
 # NOTE: Es können bestimmte Spalten ausgewählt werden, um die Menge der
 #   gelesenen Attribute zu minimieren.
-logger.info("Loading data file %s", DATA_FILE)
 DATA = pd.read_csv(DATA_FILE)
 
 
