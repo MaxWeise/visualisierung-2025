@@ -44,6 +44,12 @@ async def root():
     return {"message": "api is live"}
 
 
+@api.get("/filter")
+async def get_filter():
+    """Endpoint to acess the current filter settings."""
+    ...
+
+
 @api.get("/data")
 async def get_ess_data():
     """Enpoint to request data from.

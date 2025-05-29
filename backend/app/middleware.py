@@ -9,6 +9,7 @@ import pandas as pd
 from pandas.core.frame import functools
 import logging
 
+from app.data_model import AgeFilter, GenderFilter
 from app.parties import countries, parties
 
 
@@ -105,6 +106,8 @@ def _calculate_trust_metric(data: pd.DataFrame, col_label: str) -> float:
 def get_political_trust_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    gender_filter: GenderFilter | None = None,
+    age_filter: AgeFilter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Get data on political trust for each country.
 
@@ -112,6 +115,10 @@ def get_political_trust_by_country(
         data_frame (pandas.DataFrame): The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
+        gender_filter (optional, list[int]): Filter for a nonbinary gender.
+            Defaults to None.
+        age_filter (optional, list[int]): Filter for an age range.
+            Defaults to None.
 
     Returns:
         A JSON object, that specifies for a country which party has been voted
@@ -128,6 +135,16 @@ def get_political_trust_by_country(
             "No data available for country %s/%s", country, short_country_name
         )
         return {country.value: None}
+
+    if gender_filter:
+        country_rows = country_rows[
+            country_rows.nobingnd.isin(gender_filter.get_numerical_filter())
+        ]  # type: ignore
+
+    if age_filter:
+        country_rows = country_rows[
+            country_rows.agea.isin(age_filter.get_numerical_filter())
+        ]  # type: ignore
 
     trust_in_parlament = _calculate_trust_metric(country_rows, "trstprl")
     trust_in_legal_system = _calculate_trust_metric(country_rows, "trstlgl")

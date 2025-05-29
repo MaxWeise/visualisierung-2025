@@ -9,6 +9,7 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
+from app.data_model import AgeFilter, GenderFilter
 from app.parties.countries import CountriesLongNames
 import pandas as pd
 
@@ -153,6 +154,59 @@ def test_get_plitical_trust_by_country_country_not_availabel(
     expected = {"albania": None}
 
     assert actual == expected
+
+
+def test_get_plitical_trust_by_country_with_gender_filter(
+    test_data_political_trust,
+) -> None:
+    """Test for the get_political_trust function."""
+
+    gf = GenderFilter(male=False, female=True, diverse=True)
+    actual = middleware.get_political_trust_by_country(
+        test_data_political_trust, CountriesLongNames.AUSTRIA, gender_filter=gf
+    )
+    expected = {
+        "parlament": 4.3,
+        "legal-system": 4.3,
+        "party": 4.3,
+        "eu": 4.3,
+    }
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+
+
+def test_get_plitical_trust_by_country_with_age_filter(
+    test_data_political_trust,
+) -> None:
+    """Test for the get_political_trust function."""
+
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    actual = middleware.get_political_trust_by_country(
+        test_data_political_trust,
+        CountriesLongNames.AUSTRIA,
+        age_filter=af,
+    )
+
+    expected = {
+        "parlament": 2.8,
+        "legal-system": 2.8,
+        "party": 2.8,
+        "eu": 2.8,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
 
 
 @pytest.fixture
