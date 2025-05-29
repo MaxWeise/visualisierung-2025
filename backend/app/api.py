@@ -17,7 +17,9 @@ from app import middleware
 from app.parties import countries
 
 logger = logging.getLogger("api")
-formatter = logging.Formatter(fmt="%(asctime)s [%(levelname)s] %(message)s")
+formatter = logging.Formatter(
+    fmt="%(asctime)s [%(levelname)s] [%(module)s::%(funcName)s] %(message)s"
+)
 
 now = datetime.datetime.now()
 file_hanlder = logging.FileHandler(
@@ -30,9 +32,6 @@ logger.setLevel(logging.INFO)
 api = FastAPI()
 
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
-
-# NOTE: Es können bestimmte Spalten ausgewählt werden, um die Menge der
-#   gelesenen Attribute zu minimieren.
 DATA = pd.read_csv(DATA_FILE)
 
 
@@ -70,7 +69,6 @@ async def get_trust_in_parlament():
 
     ret = {}
     for country in countries_:
-        logger.info("Calling get_political_trust_by_country with: %s", country)
         data = middleware.get_political_trust_by_country(
             DATA,
             country,
@@ -103,7 +101,6 @@ async def get_trust_in_parlament_by_contry(country_name):
             "error": str(e),
         }
 
-    logger.info("Calling get_political_trust_by_country with: %s", country_value)
     data = middleware.get_political_trust_by_country(DATA, country_value)
 
     return {
@@ -124,7 +121,6 @@ async def get_party_info_of_europe():
 
     ret = {}
     for country in countries_:
-        logger.info("Calling get_political_orientation_by_country with: %s", country)
         data = middleware.get_political_orientation_by_country(
             DATA,
             country,
@@ -177,7 +173,6 @@ async def get_political_parties_by_country(country_name):
             "error": str(e),
         }
 
-    logger.info("Calling get_political_orientation_by_country with: %s", country_value)
     data = middleware.get_political_orientation_by_country(DATA, country_value)
 
     return {
@@ -198,7 +193,6 @@ async def get_happiness():
 
     ret = {}
     for country in countries_:
-        logger.info("Calling get_happiness_by_country with: %s", country)
         data = middleware.get_happiness_by_country(
             DATA,
             country,
@@ -227,7 +221,6 @@ async def get_happiness_by_country(country_name):
             "error": str(e),
         }
 
-    logger.info("Calling get_happiness_by_country with: %s", country_value)
     data = middleware.get_happiness_by_country(DATA, country_value)
 
     return {

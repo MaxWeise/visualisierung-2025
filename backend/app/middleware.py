@@ -7,8 +7,12 @@ Created: 10.05.2025
 import pathlib
 import pandas as pd
 from pandas.core.frame import functools
+import logging
 
 from app.parties import countries, parties
+
+
+logger = logging.getLogger("api.middleware")
 
 
 def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
@@ -53,9 +57,11 @@ def get_political_orientation_by_country(
             This is turned off in production, as the error will be avoided
             earlier on in the code.
     """
+    logger.info("Calling wiht %s", country)
     try:
         column_name = countries.VotedForColumnName.get_column_name(country)
     except KeyError:
+        logger.warning("No country with election data: %s", country)
         return {country.value: None}
 
     # Mark all excluded values as "no data" to make summation simpler
@@ -111,12 +117,16 @@ def get_political_trust_by_country(
         A JSON object, that specifies for a country which party has been voted
         for to which extend.
     """
+    logger.info("Calling wiht %s", country)
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]
 
     if len(country_rows) == 0:
+        logger.warning(
+            "No data available for country %s/%s", country, short_country_name
+        )
         return {country.value: None}
 
     trust_in_parlament = _calculate_trust_metric(country_rows, "trstprl")
@@ -195,12 +205,16 @@ def get_happiness_by_country(
         A JSON object with the columns "general-happiness", "subjective-health",
         "social-meetings", "social-activities", "feeling-safe-alone-in-dark".
     """
+    logger.info("Calling wiht %s", country)
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]
 
     if len(country_rows) == 0:
+        logger.warning(
+            "No data available for country %s/%s", country, short_country_name
+        )
         return {country.value: None}
 
     return {
