@@ -7,18 +7,31 @@ Created: 10.05.2025
 import pathlib
 from fastapi import FastAPI
 import fastapi
+import uvicorn
+import logging
+import datetime
 
 import pandas as pd
 
 from app import middleware
 from app.parties import countries
 
+logger = logging.getLogger("api")
+formatter = logging.Formatter(
+    fmt="%(asctime)s [%(levelname)s] [%(module)s::%(funcName)s] %(message)s"
+)
+
+now = datetime.datetime.now()
+file_hanlder = logging.FileHandler(
+    f"{now:%Y-%m-%d_%H:%M:%S}_app.log", mode="a+", encoding="utf-8", delay=True
+)
+file_hanlder.setFormatter(formatter)
+logger.addHandler(file_hanlder)
+logger.setLevel(logging.INFO)
+
 api = FastAPI()
 
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
-
-# NOTE: Es können bestimmte Spalten ausgewählt werden, um die Menge der
-#   gelesenen Attribute zu minimieren.
 DATA = pd.read_csv(DATA_FILE)
 
 
@@ -214,3 +227,7 @@ async def get_happiness_by_country(country_name):
         "status-code": fastapi.status.HTTP_200_OK,
         "data": data,
     }
+
+
+if __name__ == "__main__":
+    uvicorn.run(api, host="0.0.0.0", port=8000)
