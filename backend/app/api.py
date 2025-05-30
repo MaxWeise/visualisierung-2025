@@ -1,0 +1,233 @@
+"""Provide api endpoints to request data from.
+
+Created: 10.05.2025
+@author: Max Weise
+"""
+
+import pathlib
+from fastapi import FastAPI
+import fastapi
+import uvicorn
+import logging
+import datetime
+
+import pandas as pd
+
+from app import middleware
+from app.parties import countries
+
+logger = logging.getLogger("api")
+formatter = logging.Formatter(
+    fmt="%(asctime)s [%(levelname)s] [%(module)s::%(funcName)s] %(message)s"
+)
+
+now = datetime.datetime.now()
+file_hanlder = logging.FileHandler(
+    f"{now:%Y-%m-%d_%H:%M:%S}_app.log", mode="a+", encoding="utf-8", delay=True
+)
+file_hanlder.setFormatter(formatter)
+logger.addHandler(file_hanlder)
+logger.setLevel(logging.INFO)
+
+api = FastAPI()
+
+DATA_FILE = pathlib.Path("./data/ESS11.csv")
+DATA = pd.read_csv(DATA_FILE)
+
+
+@api.get("/")
+async def root():
+    """Root endpoint of the api.
+
+    Use this to check if the api is live or not.
+    """
+    return {"message": "api is live"}
+
+
+@api.get("/data")
+async def get_ess_data():
+    """Enpoint to request data from.
+
+    This is the root endpoint for data access. Get requests on this endpoint
+    will give you the full data set.
+    """
+    return {"message": "api is live"}
+
+
+@api.get("/data/trust-in-politics/")
+async def get_trust_in_parlament():
+    """Request data that represents a countries trust in the parlament.
+
+    Args:
+        country_name (str): The name of the country
+
+    Returns:
+        A JSON object containing the fields Parlament, Legal System, Law,
+        Parties, EU
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_political_trust_by_country(
+            DATA,
+            country,
+        )
+        ret.update(data)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
+
+
+@api.get("/data/trust-in-politics/{country_name}")
+async def get_trust_in_parlament_by_contry(country_name):
+    """Request data that represents a countries trust in the parlament.
+
+    Args:
+        country_name (str): The name of the country
+
+    Returns:
+        A JSON object containing the fields Parlament, Legal System, Law,
+        Parties, EU
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_political_trust_by_country(DATA, country_value)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
+
+
+@api.get("/data/parties")
+async def get_party_info_of_europe():
+    """Get the parties for each country in europe.
+
+    Returns:
+        A json object, that maps the results of the election (names
+        of parties and election percentages).
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_political_orientation_by_country(
+            DATA,
+            country,
+        )
+        ret.update(data)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
+
+
+@api.get("/data/parties/orientation")
+async def get_parties_political_information():
+    """Get information about the political parties in for each country.
+
+    Returns:
+        Tabular information about a country, its parties and their political
+        orientation (left, center-left, center, center-right, right).
+    """
+    p = pathlib.Path("./data/ess_parties.xlsx")
+
+    try:
+        df1 = middleware.get_party_information(p)
+        return {
+            "status-code": fastapi.status.HTTP_200_OK,
+            "data": df1,  # type: ignore
+        }
+    except FileNotFoundError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+
+@api.get("/data/parties/{country_name}")
+async def get_political_parties_by_country(country_name):
+    """Get election results of a country.
+
+    Args:
+        country_name (str): The name of the country
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_political_orientation_by_country(DATA, country_value)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
+
+
+@api.get("/data/happiness")
+async def get_happiness():
+    """Get happiness data for every available country.
+
+    Returns:
+        A JSON object that shows metrics about the happiness for each
+        country.
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_happiness_by_country(
+            DATA,
+            country,
+        )
+        ret.update(data)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": ret,
+    }
+
+
+@api.get("/data/happiness/{country_name}")
+async def get_happiness_by_country(country_name):
+    """Get happiness data by country.
+
+    Args:
+        country_name (str): The name of the country
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    data = middleware.get_happiness_by_country(DATA, country_value)
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": data,
+    }
+
+
+if __name__ == "__main__":
+    uvicorn.run(api, host="0.0.0.0", port=8000)
