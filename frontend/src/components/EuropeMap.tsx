@@ -8,14 +8,14 @@ const EuropeMap: React.FC = () => {
   const [countryData, setCountryData] = useState<any>(null);
   const [popupPosition, setPopupPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Beispielhafte Daten für Länder
-  const countryInfo: Record<string, { population: string; gdp: string }> = {
-    Germany: { population: '83 Mio.', gdp: '4,5 Bio. USD' },
-    France: { population: '67 Mio.', gdp: '3,1 Bio. USD' },
-    Italy: { population: '60 Mio.', gdp: '2,1 Bio. USD' },
-    Spain: { population: '47 Mio.', gdp: '1,4 Bio. USD' },
-    Poland: { population: '38 Mio.', gdp: '860 Mrd. USD' },
-    // weitere Länder kannst du hier hinzufügen
+  // Country data including population, alignment, and COVID shift
+  const countryInfo: Record<string, { population: string; alignment: string; sinceCovid: string }> = {
+    Germany: { population: '83M', alignment: 'Center-left', sinceCovid: 'Shifted further right' },
+    France: { population: '67M', alignment: 'Center-left', sinceCovid: 'Slightly more polarized' },
+    Italy: { population: '60M', alignment: 'Center-right', sinceCovid: 'Remained stable' },
+    Spain: { population: '47M', alignment: 'Center-left', sinceCovid: 'Shifted slightly left' },
+    Poland: { population: '38M', alignment: 'Right-wing', sinceCovid: 'Shifted further right' },
+    // Add more countries as needed
   };
 
   useEffect(() => {
@@ -29,7 +29,7 @@ const EuropeMap: React.FC = () => {
         .attr('width', width)
         .attr('height', height);
 
-      svg.selectAll('*').remove(); // alte Elemente entfernen
+      svg.selectAll('*').remove(); // Clear previous elements
 
       const g = svg.append('g');
 
@@ -45,19 +45,27 @@ const EuropeMap: React.FC = () => {
         .on('click', (event, d) => {
           const countryName = d.properties.name;
           setSelectedCountry(countryName);
-          setCountryData(countryInfo[countryName] || { population: 'N/A', gdp: 'N/A' });
 
-          // Bildschirmkoordinaten berechnen
+          setCountryData(
+            countryInfo[countryName] || {
+              population: 'N/A',
+              alignment: 'Unknown',
+              sinceCovid: 'N/A'
+            }
+          );
+
+          // Get the centroid position of the clicked country
           const [x, y] = pathGenerator.centroid(d);
           const svgRect = svgRef.current?.getBoundingClientRect();
+
           if (svgRect) {
             setPopupPosition({
-              x: svgRect.left + x,
-              y: svgRect.top + y - 40
+              x: svgRect.left + x + 10, // Slightly to the right
+              y: svgRect.top + y + 10   // Slightly below
             });
           }
 
-          // Farben aktualisieren
+          // Highlight selected country
           g.selectAll('path')
             .transition()
             .duration(300)
@@ -66,7 +74,7 @@ const EuropeMap: React.FC = () => {
             );
         });
 
-      // Zoom aktivieren
+      // Enable zooming
       const zoom = d3.zoom<SVGSVGElement, unknown>()
         .scaleExtent([1, 8])
         .on('zoom', (event) => {
@@ -97,8 +105,9 @@ const EuropeMap: React.FC = () => {
           }}
         >
           <h3 style={{ margin: 0 }}>{selectedCountry}</h3>
-          <p style={{ margin: '4px 0' }}>👥 {countryData.population}</p>
-          <p style={{ margin: '4px 0' }}>💰 {countryData.gdp}</p>
+          <p style={{ margin: '4px 0' }}>👥 Population: {countryData.population}</p>
+          <p style={{ margin: '4px 0' }}>🧭 Political Alignment: {countryData.alignment}</p>
+          <p style={{ margin: '4px 0' }}>📉 Since COVID: {countryData.sinceCovid}</p>
         </div>
       )}
     </div>
