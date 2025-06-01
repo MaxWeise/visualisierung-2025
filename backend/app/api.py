@@ -10,10 +10,12 @@ import fastapi
 import uvicorn
 import logging
 import datetime
+import json
 
 import pandas as pd
 
 from app import middleware
+from app import data_model
 from app.parties import countries
 
 logger = logging.getLogger("api")
@@ -31,8 +33,11 @@ logger.setLevel(logging.INFO)
 
 api = FastAPI()
 
+FILTER_FILE = pathlib.Path("./data/filter_file.json")
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
 DATA = pd.read_csv(DATA_FILE)
+
+type filter_object = dict[str, dict[str, bool]]
 
 
 @api.get("/")
@@ -47,7 +52,54 @@ async def root():
 @api.get("/filter")
 async def get_filter():
     """Endpoint to acess the current filter settings."""
-    ...
+
+    if not FILTER_FILE.exists():
+        return {
+            "status-code": fastapi.status.HTTP_404_NOT_FOUND,
+            "data": None,
+            "message": "The filter file is not found. Please create a filter config and post it to the api.",
+        }
+
+    try:
+        with open(FILTER_FILE, "r") as f:
+            lines = f.readlines()
+            return {
+                "status-code": fastapi.status.HTTP_200_OK,
+                "data": lines,
+            }
+    except Exception as e:
+        logger.error(f"Reading the file produced the following error: {type(e)}")
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+
+@api.post("/filter")
+async def set_filter(filter: data_model.Filter):
+    """Set the filter object.
+
+    To have a valid filter obejct, a complete filter object with all
+    attributes must be set.
+    """
+    try:
+        with open(FILTER_FILE, "w+") as filter_file:
+            json.dump(filter.model_dump_json(), filter_file)
+    except Exception as e:
+        logger.error(
+            f"While writing filters to json, the following error was thrown: {e}"
+        )
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "message": "Filter object could not be set. Plese refer to the error filed for more information.",
+            "error": str(e),
+        }
+
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "message": "Filter has been set.",
+    }
 
 
 @api.get("/data")
