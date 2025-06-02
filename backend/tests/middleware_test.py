@@ -9,7 +9,14 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.data_model import AgeFilter, GenderFilter
+from app.data_model import (
+    AgeFilter,
+    EducationFilter,
+    Filter,
+    GenderFilter,
+    IncomeFilter,
+    ProfessionFilter,
+)
 from app.parties.countries import CountriesLongNames
 import pandas as pd
 
@@ -156,28 +163,69 @@ def test_get_plitical_trust_by_country_country_not_availabel(
     assert actual == expected
 
 
+@pytest.fixture
+def test_filter_object() -> Filter:
+    """A filter object that holds other filters."""
+    selected_object = "Test-Filter"
+    gender_filter = GenderFilter(male=True, female=True, diverse=True)
+    age_filter = AgeFilter(
+        age18_24=True,
+        age25_34=True,
+        age35_44=True,
+        age45_54=True,
+        age55_64=True,
+        age65_74=True,
+        age75_84=True,
+        age85=True,
+    )
+    education_filter = EducationFilter(
+        none=True, primary=True, secondary=True, university=True
+    )
+    profession_filter = ProfessionFilter(
+        employed=True, self_employed=True, unemployed=True, retired=True
+    )
+    income_filter = IncomeFilter(low=True, medium=True, high=True)
+
+    return Filter(
+        selected_object=selected_object,
+        gender=gender_filter,
+        age=age_filter,
+        education=education_filter,
+        profession=profession_filter,
+        income=income_filter,
+    )
+
+
 def test_get_plitical_trust_by_country_with_gender_filter(
-    test_data_political_trust,
+    test_data_political_trust, test_filter_object
 ) -> None:
     """Test for the get_political_trust function."""
 
+    # Overwrite the filter attributes with the config for the test
     gf = GenderFilter(male=False, female=True, diverse=True)
+    filter: Filter = test_filter_object
+    filter.gender = gf
+
     actual = middleware.get_political_trust_by_country(
-        test_data_political_trust, CountriesLongNames.AUSTRIA, gender_filter=gf
+        test_data_political_trust,
+        CountriesLongNames.AUSTRIA,
+        filter_object=filter,
     )
+
     expected = {
         "parlament": 4.3,
         "legal-system": 4.3,
         "party": 4.3,
         "eu": 4.3,
     }
+
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
 
 
 def test_get_plitical_trust_by_country_with_age_filter(
-    test_data_political_trust,
+    test_data_political_trust, test_filter_object
 ) -> None:
     """Test for the get_political_trust function."""
 
@@ -191,10 +239,13 @@ def test_get_plitical_trust_by_country_with_age_filter(
         age75_84=False,
         age85=False,
     )
+    filter = test_filter_object
+    filter.age = af
+
     actual = middleware.get_political_trust_by_country(
         test_data_political_trust,
         CountriesLongNames.AUSTRIA,
-        age_filter=af,
+        filter,
     )
 
     expected = {
@@ -207,6 +258,30 @@ def test_get_plitical_trust_by_country_with_age_filter(
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
+def test_get_plitical_trust_by_country_with_education_filter(
+    test_data_political_trust, test_filter_object
+) -> None:
+    """Test for the get_political_trust function."""
+    ...
+
+
+@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
+def test_get_plitical_trust_by_country_with_income_filter(
+    test_data_political_trust, test_filter_object
+) -> None:
+    """Test for the get_political_trust function."""
+    ...
+
+
+@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
+def test_get_plitical_trust_by_country_with_profession_filter(
+    test_data_political_trust, test_filter_object
+) -> None:
+    """Test for the get_political_trust function."""
+    ...
 
 
 @pytest.fixture

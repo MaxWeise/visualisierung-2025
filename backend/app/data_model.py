@@ -142,10 +142,10 @@ class AgeFilter(pydantic.BaseModel):
 class EducationFilter(pydantic.BaseModel):
     """Filter for the education of ess participants."""
 
-    none: bool
-    primary: bool
-    secondary: bool
-    university: bool
+    none: bool  # (0)
+    primary: bool  # ES-ISCED I (1)
+    secondary: bool  # ES-ISCED II, IIIb, IIIa, IV (2, 3, 4, 5)
+    university: bool  # ES-ISCED V1 & V2 (Bachelor, Master und höher, vgl.) (6, 7)
 
     def apply_filter(self) -> bool:
         return not all(
@@ -157,12 +157,29 @@ class EducationFilter(pydantic.BaseModel):
             )
         )
 
+    def get_numerical_filter(self) -> list[int]:
+        ret = []
+
+        if self.none:
+            ret.append(0)
+
+        if self.primary:
+            ret.append(1)
+
+        if self.secondary:
+            ret.append([2, 3, 4, 5])
+
+        if self.university:
+            ret.append([6, 7])
+
+        return list(itertools.chain.from_iterable(ret))
+
 
 class ProfessionFilter(pydantic.BaseModel):
     """Filter for the profession of ess participants."""
 
     employed: bool
-    selfEmployed: bool
+    self_employed: bool
     unemployed: bool
     retired: bool
 
@@ -170,7 +187,7 @@ class ProfessionFilter(pydantic.BaseModel):
         return not all(
             (
                 self.employed,
-                self.selfEmployed,
+                self.self_employed,
                 self.unemployed,
                 self.retired,
             )
@@ -180,12 +197,31 @@ class ProfessionFilter(pydantic.BaseModel):
 class IncomeFilter(pydantic.BaseModel):
     """Filter for the income of ess participants."""
 
+    # Daten sind in decile Eingeteilt. Abbildung wie folgt:
+    # Low: 1, 2, 3
+    # medium: 4, 5, 6
+    # hight: 7, 8, 9, 10
+
     low: bool
     medium: bool
     high: bool
 
     def apply_filter(self) -> bool:
         return not all((self.low, self.medium, self.high))
+
+    def get_numerical_filter(self) -> list[int]:
+        ret = []
+
+        if self.low:
+            ret.append([1, 2, 3])
+
+        if self.medium:
+            ret.append([4, 5, 6])
+
+        if self.high:
+            ret.append([7, 8, 9, 10])
+
+        return list(itertools.chain.from_iterable(ret))
 
 
 class Filter(pydantic.BaseModel):
@@ -197,3 +233,14 @@ class Filter(pydantic.BaseModel):
     education: EducationFilter
     profession: ProfessionFilter
     income: IncomeFilter
+
+    def get_appliable_filters(self) -> list[tuple[FilterObject, str]]:
+        """Return all filter objects, that can be applied to the dataset."""
+        fo: list[tuple[FilterObject, str]] = [
+            (self.gender, "nobingnd"),
+            (self.age, "agea"),
+            (self.education, "eisced"),
+            (self.income, "hincsrca"),
+        ]
+
+        return [filter for filter in fo if filter[0].apply_filter()]

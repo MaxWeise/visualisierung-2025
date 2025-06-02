@@ -37,8 +37,6 @@ FILTER_FILE = pathlib.Path("./data/filter_file.json")
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
 DATA = pd.read_csv(DATA_FILE)
 
-type filter_object = dict[str, dict[str, bool]]
-
 
 @api.get("/")
 async def root():
