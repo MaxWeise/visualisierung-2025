@@ -16,6 +16,22 @@ from app.parties import countries, parties
 logger = logging.getLogger("api.middleware")
 
 
+def _filter_data(
+    country_rows: pd.DataFrame, filter_object: data_model.Filter
+) -> pd.DataFrame:
+    """Filter the given data based on the config of a filter object.
+
+    Returns:
+        A filtered DataFrame according to the filter config.
+    """
+    for filter in filter_object.get_appliable_filters():
+        country_rows = country_rows[
+            country_rows[filter[1]].isin(filter[0].get_numerical_filter())
+        ]  # type: ignore
+
+    return country_rows
+
+
 def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
     """Get information about political parties from an excel file.
 
@@ -114,11 +130,12 @@ def get_political_trust_by_country(
         data_frame (pandas.DataFrame): The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
-        filter_object (data_model.Filter):
+        filter_object (data_model.Filter | Optional): An object that represents the
+            filter configuration. Defaults to None.
 
     Returns:
-        A JSON object, that specifies for a country which party has been voted
-        for to which extend.
+        A JSON object that shows how much a country trusts in political
+        institutions.
     """
     logger.info("Calling wiht %s", country)
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
@@ -127,11 +144,7 @@ def get_political_trust_by_country(
     ]
 
     if filter_object:
-        applied_filters = filter_object.get_appliable_filters()
-        for filter in applied_filters:
-            country_rows = country_rows[
-                country_rows[filter[1]].isin(filter[0].get_numerical_filter())
-            ]  # type: ignore
+        country_rows = _filter_data(country_rows, filter_object)
 
     if len(country_rows) == 0:
         logger.warning(
@@ -227,22 +240,23 @@ def get_happiness_by_country(
         )
         return {country.value: None}
 
+    general_happiness = _calculate_happiness_metrics(
+        country_rows, "happy", [77, 88, 99]
+    )
+    subjective_health = _calculate_happiness_metrics(country_rows, "health", [7, 8, 9])
+    social_meetings = _calculate_happiness_metrics(
+        country_rows, "sclmeet", [77, 88, 99]
+    )
+    social_activities = _calculate_happiness_metrics(country_rows, "sclact", [7, 8, 9])
+    safe_alone_in_dark = _calculate_happiness_metrics(
+        country_rows, "aesfdrk", [7, 8, 9]
+    )
     return {
         country.value: {
-            "general-happiness": _calculate_happiness_metrics(
-                country_rows, "happy", [77, 88, 99]
-            ),
-            "subjective-health": _calculate_happiness_metrics(
-                country_rows, "health", [7, 8, 9]
-            ),
-            "social-meetings": _calculate_happiness_metrics(
-                country_rows, "sclmeet", [77, 88, 99]
-            ),
-            "social-activities": _calculate_happiness_metrics(
-                country_rows, "sclact", [7, 8, 9]
-            ),
-            "feeling-safe-alone-in-dark": _calculate_happiness_metrics(
-                country_rows, "aesfdrk", [7, 8, 9]
-            ),
+            "general-happiness": general_happiness,
+            "subjective-health": subjective_health,
+            "social-meetings": social_meetings,
+            "social-activities": social_activities,
+            "feeling-safe-alone-in-dark": safe_alone_in_dark,
         }
     }
