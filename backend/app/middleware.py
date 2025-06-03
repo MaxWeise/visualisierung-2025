@@ -100,7 +100,7 @@ def _calculate_trust_metric(data: pd.DataFrame, col_label: str) -> float:
 
     excluded_values = [77, 88, 99]
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
-    return sum(filtered) / len(filtered)
+    return round(sum(filtered) / len(filtered), 2)
 
 
 def get_political_trust_by_country(

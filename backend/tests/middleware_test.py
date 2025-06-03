@@ -181,9 +181,7 @@ def test_filter_object() -> Filter:
     education_filter = EducationFilter(
         none=True, primary=True, secondary=True, university=True
     )
-    profession_filter = ProfessionFilter(
-        employed=True, self_employed=True, unemployed=True, retired=True
-    )
+    profession_filter = ProfessionFilter(employed=True, unemployed=True, retired=True)
     income_filter = IncomeFilter(low=True, medium=True, high=True)
 
     return Filter(
@@ -290,10 +288,10 @@ def test_get_plitical_trust_by_country_with_profession_filter(
     )
 
     expected = {
-        "parlament": 4.34,
-        "legal-system": 4.34,
-        "party": 4.34,
-        "eu": 4.34,
+        "parlament": 4.33,
+        "legal-system": 4.33,
+        "party": 4.33,
+        "eu": 4.33,
     }
 
     actual_austria = actual.get("austria", None)

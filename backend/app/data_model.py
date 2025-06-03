@@ -201,7 +201,7 @@ class ProfessionFilter(pydantic.BaseModel):
             ret.append([3, 4, 5, 8])
 
         if self.retired:
-            ret.append([8])
+            ret.append([6])
 
         return list(itertools.chain.from_iterable(ret))
 
