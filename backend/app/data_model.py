@@ -142,10 +142,10 @@ class AgeFilter(pydantic.BaseModel):
 class EducationFilter(pydantic.BaseModel):
     """Filter for the education of ess participants."""
 
-    none: bool  # (0)
-    primary: bool  # ES-ISCED I (1)
-    secondary: bool  # ES-ISCED II, IIIb, IIIa, IV (2, 3, 4, 5)
-    university: bool  # ES-ISCED V1 & V2 (Bachelor, Master und höher, vgl.) (6, 7)
+    none: bool
+    primary: bool
+    secondary: bool
+    university: bool
 
     def apply_filter(self) -> bool:
         return not all(
@@ -179,7 +179,6 @@ class ProfessionFilter(pydantic.BaseModel):
     """Filter for the profession of ess participants."""
 
     employed: bool
-    self_employed: bool
     unemployed: bool
     retired: bool
 
@@ -187,20 +186,28 @@ class ProfessionFilter(pydantic.BaseModel):
         return not all(
             (
                 self.employed,
-                self.self_employed,
                 self.unemployed,
                 self.retired,
             )
         )
 
+    def get_numerical_filter(self) -> list[int]:
+        ret = []
+
+        if self.employed:
+            ret.append([1, 2, 7])
+
+        if self.unemployed:
+            ret.append([3, 4, 5, 8])
+
+        if self.retired:
+            ret.append([8])
+
+        return list(itertools.chain.from_iterable(ret))
+
 
 class IncomeFilter(pydantic.BaseModel):
     """Filter for the income of ess participants."""
-
-    # Daten sind in decile Eingeteilt. Abbildung wie folgt:
-    # Low: 1, 2, 3
-    # medium: 4, 5, 6
-    # hight: 7, 8, 9, 10
 
     low: bool
     medium: bool
@@ -234,13 +241,20 @@ class Filter(pydantic.BaseModel):
     profession: ProfessionFilter
     income: IncomeFilter
 
-    def get_appliable_filters(self) -> list[tuple[FilterObject, str]]:
-        """Return all filter objects, that can be applied to the dataset."""
+    def get_appliable_filters(
+        self,
+    ) -> list[tuple[FilterObject, str]]:
+        """Return all filter objects, that can be applied to the dataset.
+
+        This does not include profession filter, as it can't implement the
+        FilterObject protocol.
+        """
         fo: list[tuple[FilterObject, str]] = [
             (self.gender, "nobingnd"),
             (self.age, "agea"),
             (self.education, "eisced"),
             (self.income, "hincsrca"),
+            (self.profession, "mainact"),
         ]
 
         return [filter for filter in fo if filter[0].apply_filter()]

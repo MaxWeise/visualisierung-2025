@@ -276,12 +276,29 @@ def test_get_plitical_trust_by_country_with_income_filter(
     ...
 
 
-@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
 def test_get_plitical_trust_by_country_with_profession_filter(
     test_data_political_trust, test_filter_object
 ) -> None:
     """Test for the get_political_trust function."""
-    ...
+    pf = ProfessionFilter(employed=False, unemployed=True, retired=True)
+    filter = test_filter_object
+    filter.profession = pf
+    actual = middleware.get_political_trust_by_country(
+        test_data_political_trust,
+        CountriesLongNames.AUSTRIA,
+        filter,
+    )
+
+    expected = {
+        "parlament": 4.34,
+        "legal-system": 4.34,
+        "party": 4.34,
+        "eu": 4.34,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
 
 
 @pytest.fixture

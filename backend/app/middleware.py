@@ -10,7 +10,6 @@ from pandas.core.frame import functools
 import logging
 
 from app import data_model
-from app.data_model import AgeFilter, Filter, GenderFilter
 from app.parties import countries, parties
 
 
@@ -155,7 +154,7 @@ def get_political_trust_by_country(
     }
 
 
-def _min_max_sclaer(x: int, x_min: int, x_max: int) -> float:
+def _min_max_scaler(x: int, x_min: int, x_max: int) -> float:
     """Scale a value to a value between 0 and 1.
 
     Args:
@@ -192,7 +191,7 @@ def _calculate_happiness_metrics(
     data_points: list[int] = list(data[col_label])
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
     scaler = functools.partial(
-        _min_max_sclaer, x_min=min(filtered), x_max=max(filtered)
+        _min_max_scaler, x_min=min(filtered), x_max=max(filtered)
     )
 
     scaled: map[float] = map(scaler, filtered)
