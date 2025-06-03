@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
 import RadarDiagram from './components/RadarDiagram';
 import StackedBarPage from './components/StackedBarChart';
 import HomePage from './components/Homepage';
 
 function App() {
-  const [view, setView] = useState<'homepage' | 'map' | 'radar' | 'chart'>('map');
+  const [view, setView] = useState<'homepage' | 'map' | 'radar' | 'chart'>('homepage');
   const [selectedOption, setSelectedOption] = useState('');
   const [gender, setGender] = useState({ male: true, female: true, diverse: true });
   const [age, setAge] = useState({ age18_24: true, age25_34: true, age35_44: true, age45_54: true, age55_64: true, age65_74: true, age75_84: true, age85: true });
@@ -14,6 +15,7 @@ function App() {
   const [income, setIncome] = useState({ low: true, medium: true, high: true });
 
   const [showPopup, setShowPopup] = useState(true);
+  const [runTour, setRunTour] = useState(false);
 
   const handleChange = (setFn: any) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFn((prev: any) => ({
@@ -22,8 +24,35 @@ function App() {
     }));
   };
 
+  const handleStartTour = () => {
+    setShowPopup(false);
+    setRunTour(true);
+  };
+
+  const tourSteps = [
+    { target: '.sidebar-homepage', content: 'TODO: Homepage zeigt allgemeine Informationen oder eine Einleitung.' },
+    { target: '.sidebar-map', content: 'TODO: Hier kannst du die Daten auf einer Europakarte sehen.' },
+    { target: '.sidebar-radar', content: 'TODO: Vergleiche verschiedene Dimensionen mit einem Radar-Diagramm.' },
+    { target: '.sidebar-chart', content: 'TODO: Sieh dir detaillierte Balkendiagramme zu den Daten an.' },
+    { target: '.select-analysis', content: 'TODO: Wähle aus, was du analysieren möchtest.' },
+    { target: '.filter-gender', content: 'TODO: Filtere die Daten nach Geschlecht.' },
+    { target: '.filter-age', content: 'TODO: Filtere nach Altersgruppen.' },
+    { target: '.filter-education', content: 'TODO: Filtere nach Bildungsstand.' },
+    { target: '.filter-profession', content: 'TODO: Filtere nach Berufstätigkeit.' },
+    { target: '.filter-income', content: 'TODO: Filtere nach Einkommen.' },
+  ];
+
   return (
     <>
+      <Joyride
+        steps={tourSteps}
+        run={runTour}
+        continuous
+        showProgress
+        showSkipButton
+        styles={{ options: { zIndex: 10000 } }}
+      />
+
       {showPopup && (
         <div style={{
           position: 'fixed',
@@ -49,8 +78,8 @@ function App() {
               Would you like a tour of the tool?
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <button onClick={() => setShowPopup(false)} style={{
-                backgroundColor: '#444444',
+              <button onClick={handleStartTour} style={{
+                backgroundColor: '#444',
                 color: 'white',
                 border: 'none',
                 padding: '8px 16px',
@@ -79,23 +108,21 @@ function App() {
         <div style={{
           width: '80px',
           background: '#ffffff',
-          borderRight: '1px solidrgb(150, 37, 37)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           paddingTop: '30px',
           gap: '20px',
-          boxShadow: '2px 0 4px rgba(0, 0, 0, 0)',
         }}>
-          {['homepage' , 'map', 'radar', 'chart'].map((v) => (
+          {['homepage', 'map', 'radar', 'chart'].map((v) => (
             <button
               key={v}
+              className={`sidebar-${v}`}
               onClick={() => setView(v as typeof view)}
               style={{
                 ...iconStyle,
                 backgroundColor: view === v ? '#4f46e5' : '#f1f1f1',
                 color: view === v ? '#fff' : '#555',
-                transition: 'all 0.3s ease',
               }}
             >
               {v === 'homepage' ? 'H' : v === 'map' ? '🗺️' : v === 'radar' ? '🕸️' : '📊'}
@@ -108,24 +135,37 @@ function App() {
           width: '280px',
           padding: '30px 20px',
           background: '#ffffff',
-          borderRight: '1px solidrgb(158, 24, 24)',
           overflowY: 'auto',
-          boxShadow: '2px 0 4px rgba(0,0,0,0.02)',
         }}>
           <label style={{ fontSize: '16px', fontWeight: 600, marginBottom: '10px', display: 'block' }}>
             What would you like to analyze?
           </label>
-          <select style={dropdownStyle} value={selectedOption} onChange={(e) => setSelectedOption(e.target.value)}>
+          <select
+            className="select-analysis"
+            style={dropdownStyle}
+            value={selectedOption}
+            onChange={(e) => setSelectedOption(e.target.value)}
+          >
             <option value="">Choose an option</option>
             <option value="happiness">Happiness since COVID</option>
             <option value="politicalClimate">Political climate change since COVID</option>
           </select>
 
-          {renderCheckboxGroup('Gender', gender, handleChange(setGender), ['male', 'female', 'diverse'])}
-          {renderCheckboxGroup('Age', age, handleChange(setAge), ['age18_24', 'age25_34', 'age35_44', 'age45_54'])}
-          {renderCheckboxGroup('Education', education, handleChange(setEducation), ['none', 'primary', 'secondary', 'university'])}
-          {renderCheckboxGroup('Profession', profession, handleChange(setProfession), ['employed', 'selfEmployed', 'unemployed', 'retired'])}
-          {renderCheckboxGroup('Income', income, handleChange(setIncome), ['low', 'medium', 'high'])}
+          <div className="filter-gender">
+            {renderCheckboxGroup('Gender', gender, handleChange(setGender), ['male', 'female', 'diverse'])}
+          </div>
+          <div className="filter-age">
+            {renderCheckboxGroup('Age', age, handleChange(setAge), ['age18_24', 'age25_34', 'age35_44', 'age45_54'])}
+          </div>
+          <div className="filter-education">
+            {renderCheckboxGroup('Education', education, handleChange(setEducation), ['none', 'primary', 'secondary', 'university'])}
+          </div>
+          <div className="filter-profession">
+            {renderCheckboxGroup('Profession', profession, handleChange(setProfession), ['employed', 'selfEmployed', 'unemployed', 'retired'])}
+          </div>
+          <div className="filter-income">
+            {renderCheckboxGroup('Income', income, handleChange(setIncome), ['low', 'medium', 'high'])}
+          </div>
         </div>
 
         {/* Main View */}
@@ -164,7 +204,7 @@ const renderCheckboxGroup = (
   </div>
 );
 
-// Helper: Format key names into readable labels
+// Format key names into readable labels
 const formatLabel = (key: string) => {
   const map: any = {
     male: 'Male',
