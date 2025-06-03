@@ -328,7 +328,7 @@ def test_get_happiness_data_by_country(happiness_test_data) -> None:
     assert actual_austria == expected
 
 
-def test_get_happyness_by_country_country_not_availabel(
+def test_get_happiness_by_country_country_not_availabel(
     happiness_test_data,
 ) -> None:
     """Test for the get_happyness_by_country function.
@@ -346,3 +346,37 @@ def test_get_happyness_by_country_country_not_availabel(
     expected = {"albania": None}
 
     assert actual == expected
+
+
+def test_get_happiness_by_country_age_filter(
+    happiness_test_data, test_filter_object
+) -> None:
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_happiness_by_country(
+        happiness_test_data,
+        CountriesLongNames.AUSTRIA,
+        filter,
+    )
+
+    expected = {
+        "general-happiness": 0.50,
+        "subjective-health": 0.39,
+        "social-meetings": 0.50,
+        "social-activities": 0.39,
+        "feeling-safe-alone-in-dark": 0.43,
+    }
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected

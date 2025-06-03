@@ -216,6 +216,7 @@ def _calculate_happiness_metrics(
 def get_happiness_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Get data on subjective happiness for each country.
 
@@ -233,6 +234,9 @@ def get_happiness_by_country(
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]
+
+    if filter_object:
+        country_rows = _filter_data(country_rows, filter_object)
 
     if len(country_rows) == 0:
         logger.warning(
