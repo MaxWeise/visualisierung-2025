@@ -11,6 +11,7 @@ import uvicorn
 import logging
 import datetime
 import json
+import pydantic
 
 import pandas as pd
 
@@ -52,6 +53,7 @@ async def get_filter():
     """Endpoint to acess the current filter settings."""
 
     if not FILTER_FILE.exists():
+        logger.warning(f"The file {FILTER_FILE} does not exeist.")
         return {
             "status-code": fastapi.status.HTTP_404_NOT_FOUND,
             "data": None,
@@ -60,11 +62,15 @@ async def get_filter():
 
     try:
         with open(FILTER_FILE, "r") as f:
-            lines = f.readlines()
-            return {
-                "status-code": fastapi.status.HTTP_200_OK,
-                "data": lines,
-            }
+            lines = json.load(f)
+            filter_type_adapter = pydantic.TypeAdapter(data_model.Filter)
+            filter_data = filter_type_adapter.validate_json(lines)
+
+        return {
+            "status-code": fastapi.status.HTTP_200_OK,
+            "data": filter_data,
+        }
+
     except Exception as e:
         logger.error(f"Reading the file produced the following error: {type(e)}")
         return {
