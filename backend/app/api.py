@@ -141,16 +141,6 @@ async def set_filter(filter: data_model.Filter):
     }
 
 
-@api.get("/data")
-async def get_ess_data():
-    """Enpoint to request data from.
-
-    This is the root endpoint for data access. Get requests on this endpoint
-    will give you the full data set.
-    """
-    return {"message": "api is live"}
-
-
 @api.get("/data/trust-in-politics/")
 async def get_trust_in_parlament():
     """Request data that represents a countries trust in the parlament.
