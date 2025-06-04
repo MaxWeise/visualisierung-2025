@@ -1,3 +1,16 @@
+/**
+ * ==========================================================
+ * Radar Diagram Component
+ * ----------------------------------------------------------
+ * Created on:   01.06.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * Displays a radar chart comparing multiple dimensions of
+ * the selected topic. Great for visualizing multi-dimensional
+ * data at a glance.
+ * ==========================================================
+ */
 import React, { useState } from 'react';
 import {
   Radar,

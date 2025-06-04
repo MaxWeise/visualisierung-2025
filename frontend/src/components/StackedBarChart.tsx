@@ -1,4 +1,16 @@
-// src/components/NetworkDiagram.tsx
+/**
+ * ==========================================================
+ * Stacked Bar Chart Component
+ * ----------------------------------------------------------
+ * Created on:   01.06.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * Visualizes comparative data using stacked bar charts. 
+ * Highlights proportional differences across groups or 
+ * categories based on user-selected filters.
+ * ==========================================================
+ */
 import React from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer

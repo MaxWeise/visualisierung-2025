@@ -1,3 +1,17 @@
+/**
+ * ==========================================================
+ * Europe Map Component
+ * ----------------------------------------------------------
+ * Created on:   01.06.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * Displays a geographical map of Europe with data overlays
+ * based on selected filters. Used for visualizing country-
+ * level metrics in a spatial format.
+ * ==========================================================
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { geoMercator, geoPath } from 'd3-geo';

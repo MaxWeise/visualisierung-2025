@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * Home Page Component
+ * ----------------------------------------------------------
+ * Created on:   01.06.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * Provides an introductory view of the application. Can be 
+ * used for general information, welcome messages, or summaries.
+ * ==========================================================
+ */
 import React from 'react';
 
 const HomePage = () => {
