@@ -4,6 +4,7 @@ Created: 10.05.2025
 @author: Max Weise
 """
 
+import os
 import pathlib
 from fastapi import FastAPI
 import fastapi
@@ -39,6 +40,27 @@ DATA_FILE = pathlib.Path("./data/ESS11.csv")
 DATA = pd.read_csv(DATA_FILE)
 
 
+def _get_filter_object(filter_file: pathlib.Path) -> data_model.Filter | None:
+    """Get a filter object from a json file.
+
+    Args:
+        filter_file (str | pathlib.Path): The file which contains the filter
+            config.
+
+    Return
+        A filter object that  follows the config of the data present in the
+        file.
+    """
+    if not filter_file.exists():
+        return None
+
+    with open(filter_file, "r") as f:
+        lines = json.load(f)
+        filter_type_adapter = pydantic.TypeAdapter(data_model.Filter)
+        filter_data = filter_type_adapter.validate_json(lines)
+        return filter_data
+
+
 @api.get("/")
 async def root():
     """Root endpoint of the api.
@@ -61,11 +83,7 @@ async def get_filter():
         }
 
     try:
-        with open(FILTER_FILE, "r") as f:
-            lines = json.load(f)
-            filter_type_adapter = pydantic.TypeAdapter(data_model.Filter)
-            filter_data = filter_type_adapter.validate_json(lines)
-
+        filter_data = _get_filter_object(FILTER_FILE)
         return {
             "status-code": fastapi.status.HTTP_200_OK,
             "data": filter_data,
@@ -77,6 +95,23 @@ async def get_filter():
             "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
             "data": None,
             "error": str(e),
+        }
+
+
+@api.delete("/filter")
+async def remove_filter():
+    """Remove filter so the data can be acessed unfiltered."""
+    logger.info("Removing filter object.")
+    if FILTER_FILE.exists():
+        os.remove(FILTER_FILE)
+        return {
+            "status-code": fastapi.status.HTTP_200_OK,
+            "message": "The filter has been removed sucessfully.",
+        }
+    else:
+        return {
+            "status-code": fastapi.status.HTTP_404_NOT_FOUND,
+            "message": "There is no filter to be removed.",
         }
 
 
@@ -128,13 +163,11 @@ async def get_trust_in_parlament():
         Parties, EU
     """
     countries_ = [country for country in countries.CountriesLongNames]
+    filter_object = _get_filter_object(FILTER_FILE)
 
     ret = {}
     for country in countries_:
-        data = middleware.get_political_trust_by_country(
-            DATA,
-            country,
-        )
+        data = middleware.get_political_trust_by_country(DATA, country, filter_object)
         ret.update(data)
 
     return {
@@ -163,7 +196,8 @@ async def get_trust_in_parlament_by_contry(country_name):
             "error": str(e),
         }
 
-    data = middleware.get_political_trust_by_country(DATA, country_value)
+    filter_object = _get_filter_object(FILTER_FILE)
+    data = middleware.get_political_trust_by_country(DATA, country_value, filter_object)
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
@@ -180,12 +214,12 @@ async def get_party_info_of_europe():
         of parties and election percentages).
     """
     countries_ = [country for country in countries.CountriesLongNames]
+    filter_object = _get_filter_object(FILTER_FILE)
 
     ret = {}
     for country in countries_:
         data = middleware.get_political_orientation_by_country(
-            DATA,
-            country,
+            DATA, country, filter_object
         )
         ret.update(data)
 
@@ -235,7 +269,10 @@ async def get_political_parties_by_country(country_name):
             "error": str(e),
         }
 
-    data = middleware.get_political_orientation_by_country(DATA, country_value)
+    filter_object = _get_filter_object(FILTER_FILE)
+    data = middleware.get_political_orientation_by_country(
+        DATA, country_value, filter_object
+    )
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
@@ -252,13 +289,11 @@ async def get_happiness():
         country.
     """
     countries_ = [country for country in countries.CountriesLongNames]
+    filter_object = _get_filter_object(FILTER_FILE)
 
     ret = {}
     for country in countries_:
-        data = middleware.get_happiness_by_country(
-            DATA,
-            country,
-        )
+        data = middleware.get_happiness_by_country(DATA, country, filter_object)
         ret.update(data)
 
     return {
@@ -283,7 +318,8 @@ async def get_happiness_by_country(country_name):
             "error": str(e),
         }
 
-    data = middleware.get_happiness_by_country(DATA, country_value)
+    filter_object = _get_filter_object(FILTER_FILE)
+    data = middleware.get_happiness_by_country(DATA, country_value, filter_object)
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
