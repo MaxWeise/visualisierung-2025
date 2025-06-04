@@ -22,8 +22,8 @@ const EuropeMap: React.FC = () => {
     d3.json('/europe.json').then((data: any) => {
       if (!data) return;
 
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const width = window.innerWidth * 0.8;
+      const height = window.innerHeight * 0.8;
 
       const svg = d3.select(svgRef.current)
         .attr('width', width)
@@ -33,7 +33,11 @@ const EuropeMap: React.FC = () => {
 
       const g = svg.append('g');
 
-      const projection = geoMercator().fitSize([width, height], data);
+      const projection = geoMercator()
+        .center([15, 52])  // Center on Europe (longitude, latitude)
+        .scale(900)        // Zoom level (higher = more zoom)
+        .translate([width / 2, height / 2]);
+
       const pathGenerator = geoPath().projection(projection);
 
       g.selectAll('path')
@@ -54,14 +58,14 @@ const EuropeMap: React.FC = () => {
             }
           );
 
-          // Get the centroid position of the clicked country
+          // Get centroid for popup positioning
           const [x, y] = pathGenerator.centroid(d);
           const svgRect = svgRef.current?.getBoundingClientRect();
 
           if (svgRect) {
             setPopupPosition({
-              x: svgRect.left + x + 10, // Slightly to the right
-              y: svgRect.top + y + 10   // Slightly below
+              x: svgRect.left + x + 10,
+              y: svgRect.top + y + 10
             });
           }
 
@@ -86,7 +90,7 @@ const EuropeMap: React.FC = () => {
   }, []);
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div style={{ position: 'relative', width: '80vw', height: '80vh', overflow: 'hidden' }}>
       <svg ref={svgRef} style={{ display: 'block' }}></svg>
 
       {selectedCountry && countryData && (
