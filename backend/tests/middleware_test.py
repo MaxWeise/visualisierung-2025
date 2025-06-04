@@ -9,63 +9,16 @@ Created: 16.05.2025
 
 import pytest
 from app import middleware
-from app.data_model import (
-    AgeFilter,
-    EducationFilter,
-    Filter,
-    GenderFilter,
-    IncomeFilter,
-    ProfessionFilter,
-)
 from app.parties.countries import CountriesLongNames
-import pandas as pd
 
+from tests.fixtures import (
+    test_filter_object,
+    test_parties,
+    test_data_political_trust,
+    happiness_test_data,
+)
 
-@pytest.fixture
-def test_parties() -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "id": range(1, 37),
-            "prtvtdat": [
-                None,
-                None,
-                None,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                7,
-                8,
-                66,
-                77,
-                88,
-                99,
-                1,
-                2,
-                3,
-                4,
-                5,
-                6,
-                66,
-                77,
-                88,
-                99,
-                None,
-                None,
-                None,
-            ],
-        }
-    )
+from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
 
 
 @pytest.mark.skip(reason="Implemented later")
@@ -83,20 +36,55 @@ def test_get_political_orientation_by_country(test_parties) -> None:
 
     # Representation of the precentages for each party
     expected = {
-        "SPÖ": 0.1,
-        "ÖVP": 0.1,
-        "FPÖ": 0.1,
-        "JETZT": 0.1,
-        "Grüne": 0.1,
-        "KPÖ": 0.1,
-        "NEOS": 0.0667,
-        "Other": 0.0667,
-        "no data": 0.2668,
+        "SPÖ": 0.10,
+        "ÖVP": 0.10,
+        "FPÖ": 0.10,
+        "JETZT": 0.10,
+        "Grüne": 0.10,
+        "KPÖ": 0.10,
+        "NEOS": 0.07,
+        "Other": 0.07,
+        "no data": 0.27,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
-    assert actual_austria == pytest.approx(expected, abs=1e-4)
+    assert actual_austria == expected
+
+
+def test_get_political_orientation_by_country_with_age_filter(
+    test_parties, test_filter_object
+) -> None:
+
+    # Configure the filter object
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_political_orientation_by_country(
+        test_parties, CountriesLongNames.AUSTRIA, test_filter_object
+    )
+
+    # Representation of the precentages for each party
+    expected = {
+        "SPÖ": 0.25,
+        "ÖVP": 0.25,
+        "FPÖ": 0.25,
+        "JETZT": 0.25,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
 
 
 def test_get_political_orientation_by_country_country_not_present(test_parties) -> None:
@@ -115,14 +103,6 @@ def test_get_political_orientation_by_country_country_not_present(test_parties) 
     expected = {"albania": None}
 
     assert actual == expected
-
-
-@pytest.fixture
-def test_data_political_trust() -> pd.DataFrame:
-    """Includes a subset of the ess11 data to be used as test sample."""
-    return pd.read_csv(
-        "./tests/test_assets/political_trust_testdata.csv", skipinitialspace=True
-    )
 
 
 def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
@@ -161,37 +141,6 @@ def test_get_plitical_trust_by_country_country_not_availabel(
     expected = {"albania": None}
 
     assert actual == expected
-
-
-@pytest.fixture
-def test_filter_object() -> Filter:
-    """A filter object that holds other filters."""
-    selected_object = "Test-Filter"
-    gender_filter = GenderFilter(male=True, female=True, diverse=True)
-    age_filter = AgeFilter(
-        age18_24=True,
-        age25_34=True,
-        age35_44=True,
-        age45_54=True,
-        age55_64=True,
-        age65_74=True,
-        age75_84=True,
-        age85=True,
-    )
-    education_filter = EducationFilter(
-        none=True, primary=True, secondary=True, university=True
-    )
-    profession_filter = ProfessionFilter(employed=True, unemployed=True, retired=True)
-    income_filter = IncomeFilter(low=True, medium=True, high=True)
-
-    return Filter(
-        selected_object=selected_object,
-        gender=gender_filter,
-        age=age_filter,
-        education=education_filter,
-        profession=profession_filter,
-        income=income_filter,
-    )
 
 
 def test_get_plitical_trust_by_country_with_gender_filter(
@@ -297,14 +246,6 @@ def test_get_plitical_trust_by_country_with_profession_filter(
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
-
-
-@pytest.fixture
-def happiness_test_data() -> pd.DataFrame:
-    """A dataframe containing happiness data."""
-    return pd.read_csv(
-        "./tests/test_assets/happyness_testdata.csv", skipinitialspace=True
-    )
 
 
 def test_get_happiness_data_by_country(happiness_test_data) -> None:

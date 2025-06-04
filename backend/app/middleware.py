@@ -55,6 +55,7 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 def get_political_orientation_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Provide for each country the percentage of political orientation.
 
@@ -64,6 +65,8 @@ def get_political_orientation_by_country(
             be filtered for.
         column_name (VotedForColumnName): The name of the column that holds
             information about the voting pattern for a country.
+        filter_object (data_model.Filter | Optional): An object that represents the
+            filter configuration. Defaults to None.
 
     Returns:
         A JSON object, that specifies for a country which party has been voted
@@ -81,6 +84,9 @@ def get_political_orientation_by_country(
         logger.warning("No country with election data: %s", country)
         return {country.value: None}
 
+    if filter_object:
+        data_frame = _filter_data(data_frame, filter_object)
+
     # Mark all excluded values as "no data" to make summation simpler
     data_frame[column_name.value] = data_frame[column_name.value].apply(
         lambda x: "no data" if x in {66, 77, 88, 99} else x
@@ -95,7 +101,7 @@ def get_political_orientation_by_country(
     ret = {}
     for key in normalized.keys():
         new_key = current_party.get(key, "no data")  # type: ignore
-        ret[new_key] = round(float(normalized[key]), 4)
+        ret[new_key] = round(float(normalized[key]), 2)
 
     return {country.value: ret}
 
