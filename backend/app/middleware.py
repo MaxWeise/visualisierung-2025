@@ -9,10 +9,27 @@ import pandas as pd
 from pandas.core.frame import functools
 import logging
 
+from app import data_model
 from app.parties import countries, parties
 
 
 logger = logging.getLogger("api.middleware")
+
+
+def _filter_data(
+    country_rows: pd.DataFrame, filter_object: data_model.Filter
+) -> pd.DataFrame:
+    """Filter the given data based on the config of a filter object.
+
+    Returns:
+        A filtered DataFrame according to the filter config.
+    """
+    for filter in filter_object.get_appliable_filters():
+        country_rows = country_rows[
+            country_rows[filter[1]].isin(filter[0].get_numerical_filter())
+        ]  # type: ignore
+
+    return country_rows
 
 
 def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
@@ -38,6 +55,7 @@ def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
 def get_political_orientation_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Provide for each country the percentage of political orientation.
 
@@ -47,6 +65,8 @@ def get_political_orientation_by_country(
             be filtered for.
         column_name (VotedForColumnName): The name of the column that holds
             information about the voting pattern for a country.
+        filter_object (data_model.Filter | Optional): An object that represents the
+            filter configuration. Defaults to None.
 
     Returns:
         A JSON object, that specifies for a country which party has been voted
@@ -64,6 +84,9 @@ def get_political_orientation_by_country(
         logger.warning("No country with election data: %s", country)
         return {country.value: None}
 
+    if filter_object:
+        data_frame = _filter_data(data_frame, filter_object)
+
     # Mark all excluded values as "no data" to make summation simpler
     data_frame[column_name.value] = data_frame[column_name.value].apply(
         lambda x: "no data" if x in {66, 77, 88, 99} else x
@@ -78,7 +101,7 @@ def get_political_orientation_by_country(
     ret = {}
     for key in normalized.keys():
         new_key = current_party.get(key, "no data")  # type: ignore
-        ret[new_key] = round(float(normalized[key]), 4)
+        ret[new_key] = round(float(normalized[key]), 2)
 
     return {country.value: ret}
 
@@ -99,12 +122,13 @@ def _calculate_trust_metric(data: pd.DataFrame, col_label: str) -> float:
 
     excluded_values = [77, 88, 99]
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
-    return sum(filtered) / len(filtered)
+    return round(sum(filtered) / len(filtered), 2)
 
 
 def get_political_trust_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Get data on political trust for each country.
 
@@ -112,16 +136,21 @@ def get_political_trust_by_country(
         data_frame (pandas.DataFrame): The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
+        filter_object (data_model.Filter | Optional): An object that represents the
+            filter configuration. Defaults to None.
 
     Returns:
-        A JSON object, that specifies for a country which party has been voted
-        for to which extend.
+        A JSON object that shows how much a country trusts in political
+        institutions.
     """
     logger.info("Calling wiht %s", country)
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
     country_rows: pd.DataFrame = data_frame.loc[
         data_frame["cntry"] == short_country_name.value
     ]
+
+    if filter_object:
+        country_rows = _filter_data(country_rows, filter_object)
 
     if len(country_rows) == 0:
         logger.warning(
@@ -144,7 +173,7 @@ def get_political_trust_by_country(
     }
 
 
-def _min_max_sclaer(x: int, x_min: int, x_max: int) -> float:
+def _min_max_scaler(x: int, x_min: int, x_max: int) -> float:
     """Scale a value to a value between 0 and 1.
 
     Args:
@@ -181,7 +210,7 @@ def _calculate_happiness_metrics(
     data_points: list[int] = list(data[col_label])
     filtered = list(filter(lambda x: x not in excluded_values, data_points))
     scaler = functools.partial(
-        _min_max_sclaer, x_min=min(filtered), x_max=max(filtered)
+        _min_max_scaler, x_min=min(filtered), x_max=max(filtered)
     )
 
     scaled: map[float] = map(scaler, filtered)
@@ -193,6 +222,7 @@ def _calculate_happiness_metrics(
 def get_happiness_by_country(
     data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
     """Get data on subjective happiness for each country.
 
@@ -211,28 +241,32 @@ def get_happiness_by_country(
         data_frame["cntry"] == short_country_name.value
     ]
 
+    if filter_object:
+        country_rows = _filter_data(country_rows, filter_object)
+
     if len(country_rows) == 0:
         logger.warning(
             "No data available for country %s/%s", country, short_country_name
         )
         return {country.value: None}
 
+    general_happiness = _calculate_happiness_metrics(
+        country_rows, "happy", [77, 88, 99]
+    )
+    subjective_health = _calculate_happiness_metrics(country_rows, "health", [7, 8, 9])
+    social_meetings = _calculate_happiness_metrics(
+        country_rows, "sclmeet", [77, 88, 99]
+    )
+    social_activities = _calculate_happiness_metrics(country_rows, "sclact", [7, 8, 9])
+    safe_alone_in_dark = _calculate_happiness_metrics(
+        country_rows, "aesfdrk", [7, 8, 9]
+    )
     return {
         country.value: {
-            "general-happiness": _calculate_happiness_metrics(
-                country_rows, "happy", [77, 88, 99]
-            ),
-            "subjective-health": _calculate_happiness_metrics(
-                country_rows, "health", [7, 8, 9]
-            ),
-            "social-meetings": _calculate_happiness_metrics(
-                country_rows, "sclmeet", [77, 88, 99]
-            ),
-            "social-activities": _calculate_happiness_metrics(
-                country_rows, "sclact", [7, 8, 9]
-            ),
-            "feeling-safe-alone-in-dark": _calculate_happiness_metrics(
-                country_rows, "aesfdrk", [7, 8, 9]
-            ),
+            "general-happiness": general_happiness,
+            "subjective-health": subjective_health,
+            "social-meetings": social_meetings,
+            "social-activities": social_activities,
+            "feeling-safe-alone-in-dark": safe_alone_in_dark,
         }
     }
