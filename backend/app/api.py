@@ -6,6 +6,7 @@ Created: 10.05.2025
 
 import pathlib
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import fastapi
 import uvicorn
 import logging
@@ -30,6 +31,20 @@ logger.addHandler(file_hanlder)
 logger.setLevel(logging.INFO)
 
 api = FastAPI()
+
+origins = [
+    "http://localhost:5173",  # Adresse deines Frontends
+    # Falls du den Zugriff von überall erlauben willst, kannst du auch "*" nutzen (nicht empfohlen für Produktion)
+    # "*"
+]
+
+api.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,  # erlaubt Requests von diesen Ursprüngen
+    allow_credentials=True,
+    allow_methods=["*"],    # erlaubt alle HTTP Methoden (GET, POST, etc.)
+    allow_headers=["*"],    # erlaubt alle Header
+)
 
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
 DATA = pd.read_csv(DATA_FILE)

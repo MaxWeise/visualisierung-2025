@@ -1,0 +1,33 @@
+# Frontend-Projekt
+
+Dies ist das Frontend eines Webprojekts, basierend auf [Vite](https://vitejs.dev/) und React. Das Projekt verwendet verschiedene Visualisierungsbibliotheken wie `recharts`, `chart.js`, `d3` sowie `react-joyride` für geführte Touren.
+
+---
+
+## Was machen `package.json` und `package-lock.json`?
+
+### `package.json`
+
+Diese Datei listet:
+
+- die Abhängigkeiten deines Projekts (`dependencies`)
+- Entwicklungsabhängigkeiten (`devDependencies`)
+- nützliche Skripte (z. B. `npm run dev`)
+- Metadaten wie Name, Version etc.
+
+Sie ist die Grundlage, damit andere dein Projekt installieren und starten können.
+
+### `package-lock.json`
+
+Diese Datei wird automatisch von npm erstellt und speichert die exakten Versionen aller installierten Pakete.  
+Sie sorgt dafür, dass jeder exakt dieselbe Umgebung bekommt – auch über Betriebssysteme hinweg.
+
+---
+
+## Projekt starten
+
+### 1. Repository klonen
+
+```bash
+git clone <REPO-URL>
+cd frontend
