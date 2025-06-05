@@ -31,10 +31,26 @@ Sie sorgt dafür, dass jeder exakt dieselbe Umgebung bekommt – auch über Betr
 
 ```bash
 git clone <REPO-URL>
-cd frontend
+cd frontend```
 
 ### 2. Abhängigkeiten installieren
 
 ```bash
-npm install
+npm install```
+
+Dieser Befehl liest die package.json und lädt alle dort gelisteten Paktete herunter. Die Pakete werden im Order node_modules/ abgelegt,
+der lokal auf dem Rechner entsteht.
+Das sorgt dafür das man alle Bibliotheken hat, die das Projekt benötigt.
+
+Falls bereits ein node_modules/ -Ordner vorhanden ist kann er mit folgendem Befehl gelöscht werden:
+```bash
+rm -rf node_module```
+
+### 3. Entwicklungsserver starten
+
+```bash
+npm run dev```
+
+Dieser Befehl startet den Entwicklungsserver von Vite
+Standardmäßig läuft der Server auf http://localhost:5173. Die genaue Adresse wird im Terminal angezeigt.
 
