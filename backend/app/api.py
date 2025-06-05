@@ -46,10 +46,11 @@ api.add_middleware(
     CORSMiddleware,
     allow_origins=origins,  # erlaubt Requests von diesen Ursprüngen
     allow_credentials=True,
-    allow_methods=["*"],    # erlaubt alle HTTP Methoden (GET, POST, etc.)
-    allow_headers=["*"],    # erlaubt alle Header
+    allow_methods=["*"],  # erlaubt alle HTTP Methoden (GET, POST, etc.)
+    allow_headers=["*"],  # erlaubt alle Header
 )
 
+FILTER_FILE = pathlib.Path("./data/json_filter")
 DATA_FILE = pathlib.Path("./data/ESS11.csv")
 DATA = pd.read_csv(DATA_FILE)
 
