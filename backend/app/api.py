@@ -15,10 +15,9 @@ import datetime
 import json
 import pydantic
 
-import pandas as pd
-
 from app import middleware
 from app import data_model
+from app import data_manager
 from app.parties import countries
 
 logger = logging.getLogger("api")
@@ -37,22 +36,22 @@ logger.setLevel(logging.INFO)
 api = FastAPI()
 
 origins = [
-    "http://localhost:5173",  # Adresse deines Frontends
-    # Falls du den Zugriff von überall erlauben willst, kannst du auch "*" nutzen (nicht empfohlen für Produktion)
-    # "*"
+    "http://localhost:5173",
 ]
 
 api.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # erlaubt Requests von diesen Ursprüngen
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],  # erlaubt alle HTTP Methoden (GET, POST, etc.)
-    allow_headers=["*"],  # erlaubt alle Header
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 FILTER_FILE = pathlib.Path("./data/json_filter")
-DATA_FILE = pathlib.Path("./data/ESS11.csv")
-DATA = pd.read_csv(DATA_FILE)
+ESS11 = pathlib.Path("./data/ESS11.csv")
+FAKE_ESS = pathlib.Path("./data/ESS00.csv")
+
+DATA_MANAGER = data_manager.DataManager([ESS11, FAKE_ESS])
 
 
 def _get_filter_object(filter_file: pathlib.Path) -> data_model.Filter | None:
@@ -156,6 +155,30 @@ async def set_filter(filter: data_model.Filter):
     }
 
 
+@api.get("/data/datasets")
+async def get_available_datasets():
+    state = DATA_MANAGER.get_state()
+    return {
+        "status-code": fastapi.status.HTTP_200_OK,
+        "data": state,
+    }
+
+
+@api.post("/data/datasets")
+async def set_available_datasets(data_set: str):
+    try:
+        DATA_MANAGER.current = data_set
+        return {
+            "status-code": fastapi.status.HTTP_200_OK,
+            "message": "Key has been sucessfully set",
+        }
+    except KeyError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "error": str(e),
+        }
+
+
 @api.get("/data/trust-in-politics/")
 async def get_trust_in_parlament():
     """Request data that represents a countries trust in the parlament.
@@ -172,7 +195,9 @@ async def get_trust_in_parlament():
 
     ret = {}
     for country in countries_:
-        data = middleware.get_political_trust_by_country(DATA, country, filter_object)
+        data = middleware.get_political_trust_by_country(
+            DATA_MANAGER.current_data_set, country, filter_object
+        )
         ret.update(data)
 
     return {
@@ -202,7 +227,9 @@ async def get_trust_in_parlament_by_contry(country_name):
         }
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_political_trust_by_country(DATA, country_value, filter_object)
+    data = middleware.get_political_trust_by_country(
+        DATA_MANAGER.current_data_set, country_value, filter_object
+    )
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
@@ -224,7 +251,7 @@ async def get_party_info_of_europe():
     ret = {}
     for country in countries_:
         data = middleware.get_political_orientation_by_country(
-            DATA, country, filter_object
+            DATA_MANAGER.current_data_set, country, filter_object
         )
         ret.update(data)
 
@@ -276,7 +303,7 @@ async def get_political_parties_by_country(country_name):
 
     filter_object = _get_filter_object(FILTER_FILE)
     data = middleware.get_political_orientation_by_country(
-        DATA, country_value, filter_object
+        DATA_MANAGER.current_data_set, country_value, filter_object
     )
 
     return {
@@ -298,7 +325,9 @@ async def get_happiness():
 
     ret = {}
     for country in countries_:
-        data = middleware.get_happiness_by_country(DATA, country, filter_object)
+        data = middleware.get_happiness_by_country(
+            DATA_MANAGER.current_data_set, country, filter_object
+        )
         ret.update(data)
 
     return {
@@ -324,7 +353,9 @@ async def get_happiness_by_country(country_name):
         }
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_happiness_by_country(DATA, country_value, filter_object)
+    data = middleware.get_happiness_by_country(
+        DATA_MANAGER.current_data_set, country_value, filter_object
+    )
 
     return {
         "status-code": fastapi.status.HTTP_200_OK,
