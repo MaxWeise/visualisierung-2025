@@ -33,6 +33,8 @@ Sie sorgt dafür, dass jeder exakt dieselbe Umgebung bekommt – auch über Betr
 git clone <REPO-URL>
 cd frontend```
 
+---
+
 ### 2. Abhängigkeiten installieren
 
 ```bash
@@ -45,6 +47,8 @@ Das sorgt dafür das man alle Bibliotheken hat, die das Projekt benötigt.
 Falls bereits ein node_modules/ -Ordner vorhanden ist kann er mit folgendem Befehl gelöscht werden:
 ```bash
 rm -rf node_module```
+
+---
 
 ### 3. Entwicklungsserver starten
 
