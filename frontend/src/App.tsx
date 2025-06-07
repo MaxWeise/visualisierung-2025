@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * App.tsx
+ * ----------------------------------------------------------
+ * Created on:   06.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * 
+ * ==========================================================
+ */
+
 import React, { useState, useEffect } from 'react';
 import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
