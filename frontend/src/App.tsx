@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
 import RadarDiagram from './components/RadarDiagram';
 import StackedBarPage from './components/StackedBarChart';
 import HomePage from './components/Homepage';
+
+import { fetchHappinessData, fetchPoliticalClimateData, fetchPartiesData } from './api';
 
 function App() {
   const [view, setView] = useState<'homepage' | 'map' | 'radar' | 'chart'>('homepage');
@@ -13,6 +15,8 @@ function App() {
   const [education, setEducation] = useState({ none: true, primary: true, secondary: true, university: true });
   const [profession, setProfession] = useState({ employed: true, selfEmployed: true, unemployed: true, retired: true });
   const [income, setIncome] = useState({ low: true, medium: true, high: true });
+
+  const [data, setData] = useState<any>(null);
 
   const [showPopup, setShowPopup] = useState(true);
   const [runTour, setRunTour] = useState(false);
@@ -28,6 +32,39 @@ function App() {
     setShowPopup(false);
     setRunTour(true);
   };
+
+  useEffect(() => {
+    if (!selectedOption) {
+      setData(null);
+      return;
+    }
+
+    const fetchData = async () => {
+      try {
+        let jsonData;
+        switch (selectedOption) {
+          case 'happiness':
+            jsonData = await fetchHappinessData();
+            break;
+          case 'politicalClimate':
+            jsonData = await fetchPoliticalClimateData();
+            break;
+          case 'parties':
+            jsonData = await fetchPartiesData();
+            break;
+          default:
+            jsonData = null;
+        }
+        setData(jsonData);
+        console.log('Loaded data for', selectedOption, jsonData);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setData(null);
+      }
+    };
+
+    fetchData();
+  }, [selectedOption]);
 
   const tourSteps = [
     { target: '.sidebar-homepage', content: 'TODO: Homepage zeigt allgemeine Informationen oder eine Einleitung.' },
@@ -147,8 +184,9 @@ function App() {
             onChange={(e) => setSelectedOption(e.target.value)}
           >
             <option value="">Choose an option</option>
-            <option value="happiness">Happiness since COVID</option>
-            <option value="politicalClimate">Political climate change since COVID</option>
+            <option value="happiness">Happiness</option>
+            <option value="politicalClimate">Trust in politics</option>
+            <option value="parties">Parties</option>
           </select>
 
           <div className="filter-gender">
@@ -172,8 +210,8 @@ function App() {
         <div style={{ flexGrow: 1, padding: '20px', overflowY: 'auto' }}>
           {view === 'homepage' && <HomePage />}
           {view === 'map' && <EuropeMap />}
-          {view === 'radar' && <RadarDiagram />}
-          {view === 'chart' && <StackedBarPage />}
+          {view === 'radar' && <RadarDiagram data={data} />}
+          {view === 'chart' && <StackedBarPage data={data} />}
         </div>
       </div>
     </>

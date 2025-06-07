@@ -8,41 +8,26 @@
  * Description:
  * This module provides a central function for communicating
  * with the backend API. It sends filter and topic data via 
- * POST request and returns the corresponding response.
+ * POST and GET request and returns the corresponding response.
  * ==========================================================
  */
 
-const API_BASE_URL = 'http://localhost:5000/api'; // API - URL
+const API_BASE_URL = 'http://localhost:8000'; // API URL
 
-export type Filters = {
-  gender: Record<string, boolean>;
-  age: Record<string, boolean>;
-  education: Record<string, boolean>;
-  profession: Record<string, boolean>;
-  income: Record<string, boolean>;
-};
+export async function fetchHappinessData() {
+  const res = await fetch(`${API_BASE_URL}/data/happiness/`);
+  if (!res.ok) throw new Error('Failed to fetch happiness data');
+  return res.json();
+}
 
-export async function fetchData(filters: Filters, topic: string) {
-  try {
-    const response = await fetch(API_BASE_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        filters,
-        topic,
-      }),
-    });
+export async function fetchPoliticalClimateData() {
+  const res = await fetch(`${API_BASE_URL}/data/trust-in-politics/`);
+  if (!res.ok) throw new Error('Failed to fetch political climate data');
+  return res.json();
+}
 
-    if (!response.ok) {
-      throw new Error(`Server error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('API fetchData error:', error);
-    throw error;
-  }
+export async function fetchPartiesData() {
+  const res = await fetch(`${API_BASE_URL}/data/parties/`);
+  if (!res.ok) throw new Error('Failed to fetch parties data');
+  return res.json();
 }
