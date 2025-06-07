@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * EuropeMap Component
+ * ----------------------------------------------------------
+ * Created on:   22.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * 
+ * ==========================================================
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 

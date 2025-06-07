@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * App
+ * ----------------------------------------------------------
+ * Created on:   10.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * 
+ * ==========================================================
+ */
+
 import React, { useState, useEffect } from 'react';
 import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
@@ -424,13 +436,13 @@ function App() {
               age,
               handleChange(setAge),
               [
-                'age18-24',
-                'age25-34',
-                'age35-44',
-                'age45-54',
-                'age55-64',
-                'age65-74',
-                'age75-84',
+                'age18_24',
+                'age25_34',
+                'age35_44',
+                'age45_54',
+                'age55_64',
+                'age65_74',
+                'age75_84',
                 'age85',
               ]
             )}

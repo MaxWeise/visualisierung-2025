@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * EuropeMap Component
+ * ----------------------------------------------------------
+ * Created on:   22.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * 
+ * ==========================================================
+ */
+
 import React, { useState } from 'react';
 import {
   RadarChart,
@@ -56,20 +68,20 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
 
   return (
     <div className="space-y-6">
-      {/* Umschalt-Button */}
+      {/* Toggle Button */}
       <div className="text-center">
         <button
           onClick={() => setCompareMode((prev) => !prev)}
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+          className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-2xl shadow hover:bg-blue-700 transition duration-300"
         >
-          {compareMode ? 'Einzeln anzeigen' : 'Vergleich anzeigen'}
+          {compareMode ? 'Show Single Charts' : 'Compare Countries'}
         </button>
       </div>
 
-      {/* Diagramm(e) */}
+      {/* Chart(s) */}
       {compareMode ? (
         <div className="space-y-4">
-          {/* Vergleichsdiagramm */}
+          {/* Comparison Chart */}
           <ResponsiveContainer width="100%" height={450}>
             <RadarChart data={getRadarData()}>
               <PolarGrid />
@@ -93,14 +105,14 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
             </RadarChart>
           </ResponsiveContainer>
 
-          {/* Dropdowns unter dem Vergleichsdiagramm */}
+          {/* Dropdowns */}
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1">
-              <label className="block mb-2 font-semibold">Land 1 wählen:</label>
+              <label className="block mb-2 text-sm font-medium text-gray-700">Select Country 1:</label>
               <select
                 value={selectedCountry1}
                 onChange={(e) => setSelectedCountry1(e.target.value)}
-                className="p-2 border rounded w-full"
+                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
@@ -110,11 +122,11 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
               </select>
             </div>
             <div className="flex-1">
-              <label className="block mb-2 font-semibold">Land 2 wählen:</label>
+              <label className="block mb-2 text-sm font-medium text-gray-700">Select Country 2:</label>
               <select
                 value={selectedCountry2}
                 onChange={(e) => setSelectedCountry2(e.target.value)}
-                className="p-2 border rounded w-full"
+                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 transition"
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
@@ -126,9 +138,9 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
           </div>
         </div>
       ) : (
-        // Zwei einzelne Diagramme
+        // Single Charts
         <div className="flex flex-col md:flex-row gap-8">
-          {/* Diagramm 1 */}
+          {/* Chart 1 */}
           <div className="flex-1 flex flex-col gap-4">
             <ResponsiveContainer width="100%" height={400}>
               <RadarChart data={singleRadarData(selectedCountry1)}>
@@ -146,13 +158,12 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
               </RadarChart>
             </ResponsiveContainer>
 
-            {/* Dropdown unter Diagramm 1 */}
             <div>
-              <label className="block mb-2 font-semibold">Land 1 wählen:</label>
+              <label className="block mb-2 text-sm font-medium text-gray-700">Select Country 1:</label>
               <select
                 value={selectedCountry1}
                 onChange={(e) => setSelectedCountry1(e.target.value)}
-                className="p-2 border rounded w-full"
+                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
@@ -163,7 +174,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
             </div>
           </div>
 
-          {/* Diagramm 2 */}
+          {/* Chart 2 */}
           <div className="flex-1 flex flex-col gap-4">
             <ResponsiveContainer width="100%" height={400}>
               <RadarChart data={singleRadarData(selectedCountry2)}>
@@ -181,13 +192,12 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
               </RadarChart>
             </ResponsiveContainer>
 
-            {/* Dropdown unter Diagramm 2 */}
             <div>
-              <label className="block mb-2 font-semibold">Land 2 wählen:</label>
+              <label className="block mb-2 text-sm font-medium text-gray-700">Select Country 2:</label>
               <select
                 value={selectedCountry2}
                 onChange={(e) => setSelectedCountry2(e.target.value)}
-                className="p-2 border rounded w-full"
+                className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 transition"
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>

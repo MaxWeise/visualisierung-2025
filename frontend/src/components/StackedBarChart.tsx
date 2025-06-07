@@ -1,3 +1,15 @@
+/**
+ * ==========================================================
+ * StackedBarChart Component
+ * ----------------------------------------------------------
+ * Created on:   22.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * 
+ * ==========================================================
+ */
+
 import React from 'react';
 import {
   BarChart,
@@ -24,19 +36,22 @@ type Props = {
   };
 };
 
+// Helper to capitalize first letter
+const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
+
 const StackedBarChart: React.FC<Props> = ({ data }) => {
-  // Filter out null countries and prepare data
+  // Filter out null countries and prepare data with capitalized names
   const chartData = Object.entries(data.data)
     .filter(([_, value]) => value !== null)
     .map(([country, value]) => ({
-      country,
+      country: capitalize(country),
       ...(value as CountryData),
     }));
 
   // Collect all keys for bars (assumes all countries have the same keys)
   const keys = chartData.length > 0 ? Object.keys(chartData[0]).filter(k => k !== 'country') : [];
 
-  // Moderne Pastellfarben für die Balken
+  // Pastel colors for bars
   const colors = [
     '#a3cef1',
     '#f7a072',
@@ -81,7 +96,7 @@ const StackedBarChart: React.FC<Props> = ({ data }) => {
               dataKey={key}
               stackId="a"
               fill={colors[index % colors.length]}
-              radius={[5, 5, 5, 5]} // Rundungen an allen Ecken
+              radius={[5, 5, 5, 5]}
               isAnimationActive={true}
               animationDuration={800}
             />
@@ -89,7 +104,7 @@ const StackedBarChart: React.FC<Props> = ({ data }) => {
         </BarChart>
       </ResponsiveContainer>
 
-      {/* Legende unter dem Chart */}
+      {/* Legend below the chart */}
       <div
         style={{
           display: 'flex',
