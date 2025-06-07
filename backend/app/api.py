@@ -37,7 +37,7 @@ logger.setLevel(logging.INFO)
 api = FastAPI()
 
 origins = [
-    "http://localhost:5173",  # Adresse deines Frontends
+    "http://localhost:8080",  # Adresse deines Frontends
     # Falls du den Zugriff von überall erlauben willst, kannst du auch "*" nutzen (nicht empfohlen für Produktion)
     # "*"
 ]
