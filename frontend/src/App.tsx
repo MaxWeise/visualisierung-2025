@@ -1,15 +1,3 @@
-/**
- * ==========================================================
- * App
- * ----------------------------------------------------------
- * Created on:   10.05.2025
- * Author:       Oliver Gottwald
- *
- * Description:
- * 
- * ==========================================================
- */
-
 import React, { useState, useEffect } from 'react';
 import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
@@ -210,7 +198,6 @@ function App() {
   });
   const [profession, setProfession] = useState({
     employed: true,
-    selfEmployed: true,
     unemployed: true,
     retired: true,
   });
@@ -221,6 +208,7 @@ function App() {
   const [runTour, setRunTour] = useState(false);
 
   const [postStatus, setPostStatus] = useState<string | null>(null);
+  const [filterError, setFilterError] = useState<string | null>(null);
 
   const handleChange = (setFn: any) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFn((prev: any) => ({
@@ -267,13 +255,23 @@ function App() {
   }, [selectedOption]);
 
   const handlePostFilter = async () => {
+    const filterGroups = { gender, age, education, profession, income };
+
+    // Validierung: Mindestens ein Haken pro Kategorie
+    for (const [category, values] of Object.entries(filterGroups)) {
+      const anySelected = Object.values(values).some((v) => v);
+      if (!anySelected) {
+        setFilterError(`Please select at least one option in "${formatKeyLabel(category)}".`);
+        setPostStatus(null);
+        return;
+      }
+    }
+
+    setFilterError(null); // Fehler zurücksetzen, wenn alle Kategorien gültig sind
+
     const body = {
       selected_object: selectedOption,
-      gender,
-      age,
-      education,
-      profession,
-      income,
+      ...filterGroups,
     };
 
     try {
@@ -299,7 +297,6 @@ function App() {
       setData(jsonData);
     } catch (error) {
       console.error('Failed to post filter data', error);
-
       setPostStatus('Failed to apply filter.');
       setTimeout(() => setPostStatus(null), 3000);
     }
@@ -337,214 +334,238 @@ function App() {
         <div style={styles.overlay}>
           <div style={styles.popup}>
             <p style={{ marginBottom: 24, fontSize: 18, fontWeight: 600 }}>
-              Would you like a tour of the tool?
+              Would you like a tour of this site?
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <button
-                style={{
-                  ...styles.buttonPrimary,
-                  ...(hoveredApplyButton ? styles.buttonPrimaryHover : {}),
-                }}
-                onClick={handleStartTour}
-                onMouseEnter={() => setHoveredApplyButton(true)}
-                onMouseLeave={() => setHoveredApplyButton(false)}
-              >
-                Yes
-              </button>
-              <button
-                style={{
-                  ...styles.buttonSecondary,
-                  ...(hoveredButton === 'no' ? styles.buttonSecondaryHover : {}),
-                }}
-                onClick={() => setShowPopup(false)}
-                onMouseEnter={() => setHoveredButton('no')}
-                onMouseLeave={() => setHoveredButton(null)}
-              >
-                No
-              </button>
-            </div>
+            <button
+              style={{ ...styles.buttonPrimary }}
+              onClick={handleStartTour}
+              onMouseEnter={() => setHoveredButton('startTour')}
+              onMouseLeave={() => setHoveredButton(null)}
+            >
+              Yes, please
+            </button>
+            <button
+              style={{ ...styles.buttonSecondary }}
+              onClick={() => setShowPopup(false)}
+              onMouseEnter={() => setHoveredButton('noThanks')}
+              onMouseLeave={() => setHoveredButton(null)}
+            >
+              No, thanks
+            </button>
           </div>
         </div>
       )}
 
       <div style={styles.appContainer}>
-        {/* Sidebar */}
         <nav style={styles.sidebar}>
-          {['homepage', 'map', 'radar', 'chart'].map((v) => {
-            const isActive = view === v;
-            return (
-              <button
-                key={v}
-                className={`sidebar-${v}`}
-                aria-label={v}
-                onClick={() => setView(v as typeof view)}
-                style={{
-                  ...styles.sidebarButton,
-                  ...(isActive ? styles.sidebarButtonActive : {}),
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) e.currentTarget.style.backgroundColor = '#e3e5f5';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) e.currentTarget.style.backgroundColor = '#f3f4f6';
-                }}
-              >
-                {v === 'homepage'
-                  ? '🏠'
-                  : v === 'map'
-                  ? '🗺️'
-                  : v === 'radar'
-                  ? '🕸️'
-                  : '📊'}
-              </button>
-            );
-          })}
+          <button
+            className="sidebar-homepage"
+            style={{
+              ...styles.sidebarButton,
+              ...(view === 'homepage' ? styles.sidebarButtonActive : {}),
+            }}
+            onClick={() => setView('homepage')}
+            title="Homepage"
+          >
+            🏠
+          </button>
+          <button
+            className="sidebar-map"
+            style={{
+              ...styles.sidebarButton,
+              ...(view === 'map' ? styles.sidebarButtonActive : {}),
+            }}
+            onClick={() => setView('map')}
+            title="Map"
+          >
+            🗺️
+          </button>
+          <button
+            className="sidebar-radar"
+            style={{
+              ...styles.sidebarButton,
+              ...(view === 'radar' ? styles.sidebarButtonActive : {}),
+            }}
+            onClick={() => setView('radar')}
+            title="Radar Diagram"
+          >
+            📈
+          </button>
+          <button
+            className="sidebar-chart"
+            style={{
+              ...styles.sidebarButton,
+              ...(view === 'chart' ? styles.sidebarButtonActive : {}),
+            }}
+            onClick={() => setView('chart')}
+            title="Stacked Bar Chart"
+          >
+            📊
+          </button>
         </nav>
 
-        {/* Filters */}
-        <aside style={styles.filtersContainer}>
-          <label htmlFor="analysis-select" style={{ ...styles.filterTitle, marginBottom: 8 }} className="select-analysis">
-            What would you like to analyze?
-          </label>
+        <section style={styles.filtersContainer}>
           <select
-            id="analysis-select"
             className="select-analysis"
             value={selectedOption}
             onChange={(e) => setSelectedOption(e.target.value)}
             style={styles.selectAnalysis}
-            onFocus={(e) =>
-              (e.currentTarget.style.borderColor = styles.selectAnalysisFocus.borderColor)
-            }
-            onBlur={(e) => (e.currentTarget.style.borderColor = '#d1d5db')}
           >
-            <option value="">Choose an option</option>
+            <option value="">-- Select analysis --</option>
             <option value="happiness">Happiness</option>
-            <option value="politicalClimate">Trust in politics</option>
+            <option value="politicalClimate">Political Climate</option>
             <option value="parties">Parties</option>
           </select>
 
           <div className="filter-gender" style={styles.filterGroup}>
-            {renderCheckboxGroup('Gender', gender, handleChange(setGender), [
-              'male',
-              'female',
-              'diverse',
-            ])}
+            <div style={styles.filterTitle}>Gender</div>
+            {Object.entries(gender).map(([key, value]) => (
+              <label key={key} style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  name={key}
+                  checked={value}
+                  onChange={handleChange(setGender)}
+                  style={styles.checkboxInput}
+                />
+                {formatKeyLabel(key)}
+              </label>
+            ))}
           </div>
+
           <div className="filter-age" style={styles.filterGroup}>
-            {renderCheckboxGroup(
-              'Age',
-              age,
-              handleChange(setAge),
-              [
-                'age18_24',
-                'age25_34',
-                'age35_44',
-                'age45_54',
-                'age55_64',
-                'age65_74',
-                'age75_84',
-                'age85',
-              ]
-            )}
+            <div style={styles.filterTitle}>Age</div>
+            {Object.entries(age).map(([key, value]) => (
+              <label key={key} style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  name={key}
+                  checked={value}
+                  onChange={handleChange(setAge)}
+                  style={styles.checkboxInput}
+                />
+                {formatKeyLabel(key)}
+              </label>
+            ))}
           </div>
+
           <div className="filter-education" style={styles.filterGroup}>
-            {renderCheckboxGroup('Education', education, handleChange(setEducation), [
-              'none',
-              'primary',
-              'secondary',
-              'university',
-            ])}
+            <div style={styles.filterTitle}>Education</div>
+            {Object.entries(education).map(([key, value]) => (
+              <label key={key} style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  name={key}
+                  checked={value}
+                  onChange={handleChange(setEducation)}
+                  style={styles.checkboxInput}
+                />
+                {formatKeyLabel(key)}
+              </label>
+            ))}
           </div>
+
           <div className="filter-profession" style={styles.filterGroup}>
-            {renderCheckboxGroup('Profession', profession, handleChange(setProfession), [
-              'employed',
-              'selfEmployed',
-              'unemployed',
-              'retired',
-            ])}
+            <div style={styles.filterTitle}>Profession</div>
+            {Object.entries(profession).map(([key, value]) => (
+              <label key={key} style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  name={key}
+                  checked={value}
+                  onChange={handleChange(setProfession)}
+                  style={styles.checkboxInput}
+                />
+                {formatKeyLabel(key)}
+              </label>
+            ))}
           </div>
+
           <div className="filter-income" style={styles.filterGroup}>
-            {renderCheckboxGroup('Income', income, handleChange(setIncome), [
-              'low',
-              'medium',
-              'high',
-            ])}
+            <div style={styles.filterTitle}>Income</div>
+            {Object.entries(income).map(([key, value]) => (
+              <label key={key} style={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  name={key}
+                  checked={value}
+                  onChange={handleChange(setIncome)}
+                  style={styles.checkboxInput}
+                />
+                {formatKeyLabel(key)}
+              </label>
+            ))}
           </div>
 
           <button
-            onClick={handlePostFilter}
             style={{
               ...styles.applyFilterButton,
               ...(hoveredApplyButton ? styles.applyFilterButtonHover : {}),
             }}
+            onClick={handlePostFilter}
             onMouseEnter={() => setHoveredApplyButton(true)}
             onMouseLeave={() => setHoveredApplyButton(false)}
           >
             Apply Filter
           </button>
 
-          {postStatus && (
-            <div
-              style={
-                postStatus.includes('Failed')
-                  ? styles.postStatusError
-                  : styles.postStatusSuccess
-              }
-            >
-              {postStatus}
-            </div>
+          {postStatus && !filterError && (
+            <div style={styles.postStatusSuccess}>{postStatus}</div>
           )}
-        </aside>
+          {filterError && <div style={styles.postStatusError}>{filterError}</div>}
+        </section>
 
-        {/* Main Content */}
         <main style={styles.mainContent}>
           {view === 'homepage' && <HomePage />}
-          {view === 'map' && data && <EuropeMap data={data} />}
-          {view === 'radar' && data && <RadarDiagram data={data} />}
-          {view === 'chart' && data && <StackedBarPage data={data} />}
-          {!data && view !== 'homepage' && (
-            <p style={{ color: '#666', fontSize: 16 }}>
-              Please select an analysis option above.
-            </p>
-          )}
+          {view === 'map' && <EuropeMap data={data} />}
+          {view === 'radar' && <RadarDiagram data={data} />}
+          {view === 'chart' && <StackedBarPage data={data} />}
         </main>
       </div>
     </>
   );
 }
 
-// Helper to render checkbox groups dynamically
-function renderCheckboxGroup(
-  label: string,
-  stateObj: Record<string, boolean>,
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void,
-  keys: string[]
-) {
-  return (
-    <>
-      <p style={styles.filterTitle}>{label}</p>
-      {keys.map((key) => (
-        <label key={key} style={styles.checkboxLabel}>
-          <input
-            type="checkbox"
-            name={key}
-            checked={stateObj[key]}
-            onChange={onChange}
-            style={styles.checkboxInput}
-          />
-          {formatKeyLabel(key)}
-        </label>
-      ))}
-    </>
-  );
-}
+function formatKeyLabel(key: string): string {
+  // Hilfsfunktion um Keys wie 'age18_24' in lesbare Labels zu verwandeln
+  if (key === 'male') return 'Male';
+  if (key === 'female') return 'Female';
+  if (key === 'diverse') return 'Diverse';
 
-// Format keys into user-friendly labels
-function formatKeyLabel(key: string) {
-  return key
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (l) => l.toUpperCase());
+  if (key.startsWith('age')) {
+    return key
+      .replace('age', '')
+      .replace('_', '-')
+      .replace(/_/g, '')
+      .replace(/-/g, '-');
+  }
+
+  // Bildung etc.
+  switch (key) {
+    case 'none':
+      return 'None';
+    case 'primary':
+      return 'Primary';
+    case 'secondary':
+      return 'Secondary';
+    case 'university':
+      return 'University';
+    case 'employed':
+      return 'Employed';
+    case 'unemployed':
+      return 'Unemployed';
+    case 'retired':
+      return 'Retired';
+    case 'low':
+      return 'Low';
+    case 'medium':
+      return 'Medium';
+    case 'high':
+      return 'High';
+  }
+
+  // fallback: Schlüssel als Text, erstes Wort groß
+  return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
 export default App;
