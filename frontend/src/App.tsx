@@ -5,26 +5,49 @@ import RadarDiagram from './components/RadarDiagram';
 import StackedBarPage from './components/StackedBarChart';
 import HomePage from './components/Homepage';
 
-import { fetchHappinessData, fetchPoliticalClimateData, fetchPartiesData } from './api';
+import {
+  fetchHappinessData,
+  fetchPoliticalClimateData,
+  fetchPartiesData,
+  postFilter,
+} from './api';
 
 function App() {
   const [view, setView] = useState<'homepage' | 'map' | 'radar' | 'chart'>('homepage');
   const [selectedOption, setSelectedOption] = useState('');
   const [gender, setGender] = useState({ male: true, female: true, diverse: true });
-  const [age, setAge] = useState({ age18_24: true, age25_34: true, age35_44: true, age45_54: true, age55_64: true, age65_74: true, age75_84: true, age85: true });
-  const [education, setEducation] = useState({ none: true, primary: true, secondary: true, university: true });
-  const [profession, setProfession] = useState({ employed: true, selfEmployed: true, unemployed: true, retired: true });
+  const [age, setAge] = useState({
+    age18_24: true,
+    age25_34: true,
+    age35_44: true,
+    age45_54: true,
+    age55_64: true,
+    age65_74: true,
+    age75_84: true,
+    age85: true,
+  });
+  const [education, setEducation] = useState({
+    none: true,
+    primary: true,
+    secondary: true,
+    university: true,
+  });
+  const [profession, setProfession] = useState({
+    employed: true,
+    selfEmployed: true,
+    unemployed: true,
+    retired: true,
+  });
   const [income, setIncome] = useState({ low: true, medium: true, high: true });
 
   const [data, setData] = useState<any>(null);
-
   const [showPopup, setShowPopup] = useState(true);
   const [runTour, setRunTour] = useState(false);
 
   const handleChange = (setFn: any) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFn((prev: any) => ({
       ...prev,
-      [e.target.name]: e.target.checked
+      [e.target.name]: e.target.checked,
     }));
   };
 
@@ -66,17 +89,57 @@ function App() {
     fetchData();
   }, [selectedOption]);
 
+  const handlePostFilter = async () => {
+  const body = {
+    selected_object: selectedOption,
+    gender,
+    age,
+    education,
+    profession,
+    income,
+  };
+
+  try {
+    const response = await postFilter(body);
+    console.log('POST response:', response);
+    alert('Filter posted successfully!');
+
+    // Direkt nach erfolgreichem POST: passende Daten laden (GET)
+    let jsonData;
+    switch (selectedOption) {
+      case 'happiness':
+        jsonData = await fetchHappinessData();
+        break;
+      case 'politicalClimate':
+        jsonData = await fetchPoliticalClimateData();
+        break;
+      case 'parties':
+        jsonData = await fetchPartiesData();
+        break;
+      default:
+        jsonData = null;
+    }
+    setData(jsonData);
+    console.log('Loaded data after POST for', selectedOption, jsonData);
+
+  } catch (error) {
+    console.error('Failed to post filter data', error);
+    alert('Failed to post filter data');
+  }
+};
+
+
   const tourSteps = [
-    { target: '.sidebar-homepage', content: 'TODO: Homepage zeigt allgemeine Informationen oder eine Einleitung.' },
-    { target: '.sidebar-map', content: 'TODO: Hier kannst du die Daten auf einer Europakarte sehen.' },
-    { target: '.sidebar-radar', content: 'TODO: Vergleiche verschiedene Dimensionen mit einem Radar-Diagramm.' },
-    { target: '.sidebar-chart', content: 'TODO: Sieh dir detaillierte Balkendiagramme zu den Daten an.' },
-    { target: '.select-analysis', content: 'TODO: Wähle aus, was du analysieren möchtest.' },
-    { target: '.filter-gender', content: 'TODO: Filtere die Daten nach Geschlecht.' },
-    { target: '.filter-age', content: 'TODO: Filtere nach Altersgruppen.' },
-    { target: '.filter-education', content: 'TODO: Filtere nach Bildungsstand.' },
-    { target: '.filter-profession', content: 'TODO: Filtere nach Berufstätigkeit.' },
-    { target: '.filter-income', content: 'TODO: Filtere nach Einkommen.' },
+    { target: '.sidebar-homepage', content: 'Homepage zeigt allgemeine Informationen.' },
+    { target: '.sidebar-map', content: 'Hier siehst du Daten auf einer Europakarte.' },
+    { target: '.sidebar-radar', content: 'Vergleiche Werte im Radar-Diagramm.' },
+    { target: '.sidebar-chart', content: 'Sieh dir Balkendiagramme an.' },
+    { target: '.select-analysis', content: 'Wähle eine Analyse aus.' },
+    { target: '.filter-gender', content: 'Filtere nach Geschlecht.' },
+    { target: '.filter-age', content: 'Filtere nach Altersgruppen.' },
+    { target: '.filter-education', content: 'Filtere nach Bildung.' },
+    { target: '.filter-profession', content: 'Filtere nach Beruf.' },
+    { target: '.filter-income', content: 'Filtere nach Einkommen.' },
   ];
 
   return (
@@ -93,14 +156,10 @@ function App() {
       {showPopup && (
         <div style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '100vw',
-          height: '100vh',
+          top: 0, left: 0,
+          width: '100vw', height: '100vh',
           backgroundColor: 'rgba(0, 0, 0, 0.4)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
           zIndex: 9999,
         }}>
           <div style={{
@@ -115,26 +174,8 @@ function App() {
               Would you like a tour of the tool?
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <button onClick={handleStartTour} style={{
-                backgroundColor: '#444',
-                color: 'white',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}>
-                Yes
-              </button>
-              <button onClick={() => setShowPopup(false)} style={{
-                backgroundColor: '#e0e0e0',
-                color: '#333',
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: '4px',
-                cursor: 'pointer',
-              }}>
-                No
-              </button>
+              <button onClick={handleStartTour} style={buttonDark}>Yes</button>
+              <button onClick={() => setShowPopup(false)} style={buttonLight}>No</button>
             </div>
           </div>
         </div>
@@ -142,15 +183,7 @@ function App() {
 
       <div style={{ display: 'flex', height: '100vh', fontFamily: 'Inter, sans-serif', backgroundColor: '#f9f9f9' }}>
         {/* Sidebar */}
-        <div style={{
-          width: '80px',
-          background: '#ffffff',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          paddingTop: '30px',
-          gap: '20px',
-        }}>
+        <div style={sidebarStyle}>
           {['homepage', 'map', 'radar', 'chart'].map((v) => (
             <button
               key={v}
@@ -168,12 +201,7 @@ function App() {
         </div>
 
         {/* Filters */}
-        <div style={{
-          width: '280px',
-          padding: '30px 20px',
-          background: '#ffffff',
-          overflowY: 'auto',
-        }}>
+        <div style={{ width: '280px', padding: '30px 20px', background: '#ffffff', overflowY: 'auto' }}>
           <label style={{ fontSize: '16px', fontWeight: 600, marginBottom: '10px', display: 'block' }}>
             What would you like to analyze?
           </label>
@@ -193,7 +221,7 @@ function App() {
             {renderCheckboxGroup('Gender', gender, handleChange(setGender), ['male', 'female', 'diverse'])}
           </div>
           <div className="filter-age">
-            {renderCheckboxGroup('Age', age, handleChange(setAge), ['age18_24', 'age25_34', 'age35_44', 'age45_54'])}
+            {renderCheckboxGroup('Age', age, handleChange(setAge), ['age18_24', 'age25_34', 'age35_44', 'age45_54', 'age55_64', 'age65_74', 'age75_84', 'age85'])}
           </div>
           <div className="filter-education">
             {renderCheckboxGroup('Education', education, handleChange(setEducation), ['none', 'primary', 'secondary', 'university'])}
@@ -204,21 +232,25 @@ function App() {
           <div className="filter-income">
             {renderCheckboxGroup('Income', income, handleChange(setIncome), ['low', 'medium', 'high'])}
           </div>
+
+          <button onClick={handlePostFilter} style={{ marginTop: '20px', ...buttonDark }}>
+            Apply Filter
+          </button>
         </div>
 
         {/* Main View */}
         <div style={{ flexGrow: 1, padding: '20px', overflowY: 'auto' }}>
           {view === 'homepage' && <HomePage />}
-          {view === 'map' && <EuropeMap />}
-          {view === 'radar' && <RadarDiagram data={data} />}
-          {view === 'chart' && <StackedBarPage data={data} />}
+          {view === 'map' && data && <EuropeMap data={data} />}
+          {view === 'radar' && data && <RadarDiagram data={data} />}
+          {view === 'chart' && data && <StackedBarPage data={data} />}
         </div>
       </div>
     </>
   );
 }
 
-// Reusable Checkbox Groups
+// Checkbox Groups
 const renderCheckboxGroup = (
   title: string,
   state: any,
@@ -242,7 +274,7 @@ const renderCheckboxGroup = (
   </div>
 );
 
-// Format key names into readable labels
+// Utils
 const formatLabel = (key: string) => {
   const map: any = {
     male: 'Male',
@@ -292,6 +324,36 @@ const dropdownStyle: React.CSSProperties = {
   border: '1px solid #ccc',
   width: '100%',
   boxSizing: 'border-box',
+};
+
+const sidebarStyle: React.CSSProperties = {
+  width: '80px',
+  background: '#ffffff',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  paddingTop: '30px',
+  gap: '20px',
+};
+
+const buttonDark: React.CSSProperties = {
+  backgroundColor: '#4f46e5',
+  color: '#fff',
+  border: 'none',
+  padding: '10px 16px',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  fontSize: '14px',
+};
+
+const buttonLight: React.CSSProperties = {
+  backgroundColor: '#e0e0e0',
+  color: '#333',
+  border: 'none',
+  padding: '10px 16px',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  fontSize: '14px',
 };
 
 export default App;

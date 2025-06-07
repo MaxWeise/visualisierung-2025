@@ -31,3 +31,20 @@ export async function fetchPartiesData() {
   if (!res.ok) throw new Error('Failed to fetch parties data');
   return res.json();
 }
+
+export async function postFilter(body: any) {
+  const res = await fetch(`${API_BASE_URL}/filter`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`POST /filter failed: ${res.status} ${errorText}`);
+  }
+
+  return res.json();
+}
