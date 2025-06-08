@@ -33,6 +33,12 @@ def happiness_test_data() -> pd.DataFrame:
 
 
 @pytest.fixture
+def corona_test_data() -> pd.DataFrame:
+    """A dataframe containing happiness data."""
+    return pd.read_csv("./tests/test_assets/covid_testdata.csv", skipinitialspace=True)
+
+
+@pytest.fixture
 def test_filter_object() -> Filter:
     """A filter object that holds other filters."""
     selected_object = "Test-Filter"

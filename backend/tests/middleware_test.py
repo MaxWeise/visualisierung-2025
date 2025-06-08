@@ -16,6 +16,7 @@ from tests.fixtures import (
     test_parties,
     test_data_political_trust,
     happiness_test_data,
+    corona_test_data,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
@@ -55,7 +56,6 @@ def test_get_political_orientation_by_country(test_parties) -> None:
 def test_get_political_orientation_by_country_with_age_filter(
     test_parties, test_filter_object
 ) -> None:
-
     # Configure the filter object
     af = AgeFilter(
         age18_24=True,
@@ -321,3 +321,39 @@ def test_get_happiness_by_country_age_filter(
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+# TODO: implement test case.
+def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data,
+        CountriesLongNames.AUSTRIA,
+    )
+
+    expected = {
+        "had-corona-virus": 0.12,
+        "not-had-corona-virus": 0.25,
+        "symptoms-lastet-three-months": 0.12,
+        "still-has-symptoms": 0.12,
+        "received-corona-shot": 0.25,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+
+
+# TODO: implement test case.
+def test_get_corona_virus_experience_by_country_with_age_filter() -> None: ...
+
+
+# TODO: implement test case.
+def test_get_corona_virus_experience_by_country_wrong_dataset_version() -> None:
+    """
+    Given an ess datafile that does not contain questions to the
+        corona experience,
+    When calling the method on this datafile,
+    Then a DatasetMissingQuestionsError with an appropriate message
+        should be raised.
+    """
+    ...
