@@ -207,22 +207,6 @@ def test_get_plitical_trust_by_country_with_age_filter(
     assert actual_austria == expected
 
 
-@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
-def test_get_plitical_trust_by_country_with_education_filter(
-    test_data_political_trust, test_filter_object
-) -> None:
-    """Test for the get_political_trust function."""
-    ...
-
-
-@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
-def test_get_plitical_trust_by_country_with_income_filter(
-    test_data_political_trust, test_filter_object
-) -> None:
-    """Test for the get_political_trust function."""
-    ...
-
-
 def test_get_plitical_trust_by_country_with_profession_filter(
     test_data_political_trust, test_filter_object
 ) -> None:
@@ -323,7 +307,6 @@ def test_get_happiness_by_country_age_filter(
     assert actual_austria == expected
 
 
-# TODO: implement test case.
 def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
     actual = middleware.get_corona_virus_experience_by_country(
         corona_test_data,
@@ -344,7 +327,37 @@ def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
 
 
 # TODO: implement test case.
-def test_get_corona_virus_experience_by_country_with_age_filter() -> None: ...
+def test_get_corona_virus_experience_by_country_with_age_filter(
+    corona_test_data, test_filter_object
+) -> None:
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data, CountriesLongNames.AUSTRIA, filter
+    )
+
+    expected = {
+        "had-corona-virus": 0.2,
+        "not-had-corona-virus": 0.2,
+        "symptoms-lastet-three-months": 0.2,
+        "still-has-symptoms": 0.2,
+        "received-corona-shot": 0.4,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
 
 
 # TODO: implement test case.

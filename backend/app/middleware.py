@@ -278,20 +278,22 @@ def _calculate_corona_metrics(
     search_value: int,
     excluded_values: list[int],
 ) -> float:
-    """Calculate metrics for experiences during covid.
+    """Calculate metrics for experiences during COVID.
 
     The metrics are binary. Metrics are calculated as "what part of the
     population experienced this".
 
     Args:
         data (pandas.DataFrame): The dataframe that holds the data points.
-        col_label (str): The name of the string.
-        search_value (int): The value that represents the metric searched for.
-        excluded_values (list[int]): The values that indicate "no data" the
-            dataset. Each metric defines it's own excluded values.
+        col_label (str): The name of the column in the dataframe to analyze.
+        search_value (int): The value that represents the metric being searched for.
+        excluded_values (list[int]): The values that indicate "no data" in the
+            dataset. Each metric defines its own excluded values.
 
     Returns:
-        # TODO: Fill in description.
+        The proportion (rounded to two decimal places) of entries in the
+        column that match the `search_value`, relative to the total number of
+        entries (including excluded ones).
     """
     data_points: list[int] = list(data[col_label])
     filtered_excluded = filter(lambda x: x not in excluded_values, data_points)
@@ -307,18 +309,25 @@ def get_corona_virus_experience_by_country(
     country: countries.CountriesLongNames,
     filter_object: data_model.Filter | None = None,
 ) -> dict[str, dict[str, float] | None]:
-    """
+    """Extracts COVID-19 related experience metrics for a specific country from the ESS dataset.
 
-    # TODO: Fill long and short description.
+    Computes multiple binary metrics reflecting individuals' experiences with
+    COVID-19, such as infection history, symptom persistence, and vaccination
+    status. Filters the dataset for the specified country and applies these
+    calculations to generate a summary.
 
-
-    Agrs:
-        data_frame (pandas.DataFrame): The ground data to filter through.
+    Args:
+        data_frame (pandas.DataFrame) The ground data to filter through.
         country (Countries): String representation of the country that should
             be filtered for.
+        filter_object (Filter | None): Optional object for applying additional
+            filters to the data.
 
     Returns:
-        A JSON object that holds the metrics from the ess data set.
+        dict[str, dict[str, float] | None]: A dictionary keyed by the country's
+        long name, containing another dictionary with named metrics and their
+        corresponding proportions. Returns None if no data is available for
+        the specified country.
 
     Raises:
         DatasetMissingQuestionsError: The necessary questions are not present
@@ -330,8 +339,8 @@ def get_corona_virus_experience_by_country(
         data_frame["cntry"] == short_country_name.value
     ]
 
-    # if filter_object:
-    #     country_rows = _filter_data(country_rows, filter_object)
+    if filter_object:
+        country_rows = _filter_data(country_rows, filter_object)
 
     if len(country_rows) == 0:
         logger.warning(
