@@ -9,7 +9,7 @@ import pandas as pd
 from pandas.core.frame import functools
 import logging
 
-from app import data_model
+from app import custom_exceptions, data_model
 from app.parties import countries, parties
 
 
@@ -333,6 +333,14 @@ def get_corona_virus_experience_by_country(
         DatasetMissingQuestionsError: The necessary questions are not present
             in the ESS dataset.
     """
+    expected_column_names = {"respc19a", "respc19a", "symtc19", "symtnc19", "vacc19"}
+
+    for name in expected_column_names:
+        if name not in data_frame.columns:
+            raise custom_exceptions.DatasetMissingQuestionsError(
+                "The dataset does not hold data from covid experiences."
+            )
+
     logger.info("Calling wiht %s", country)
     short_country_name = countries.CountryShortNames.get_country_short_name(country)
     country_rows: pd.DataFrame = data_frame.loc[

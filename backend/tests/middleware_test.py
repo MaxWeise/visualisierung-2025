@@ -10,6 +10,7 @@ Created: 16.05.2025
 import pytest
 from app import middleware
 from app.parties.countries import CountriesLongNames
+from app import custom_exceptions
 
 from tests.fixtures import (
     test_filter_object,
@@ -326,7 +327,25 @@ def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
     assert actual_austria == expected
 
 
-# TODO: implement test case.
+def test_get_corona_virus_experience_by_country_country_not_availabel(
+    corona_test_data,
+) -> None:
+    """
+    Given the name of a country that is not listed in the dataset,
+    When calling the function with that name,
+    Then the JSON object should hold a None value for the country.
+    """
+
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data,
+        CountriesLongNames.ALBANIA,
+    )
+
+    expected = {"albania": None}
+
+    assert actual == expected
+
+
 def test_get_corona_virus_experience_by_country_with_age_filter(
     corona_test_data, test_filter_object
 ) -> None:
@@ -360,8 +379,9 @@ def test_get_corona_virus_experience_by_country_with_age_filter(
     assert actual_austria == expected
 
 
-# TODO: implement test case.
-def test_get_corona_virus_experience_by_country_wrong_dataset_version() -> None:
+def test_get_corona_virus_experience_by_country_wrong_dataset_version(
+    happiness_test_data,  # intentionaly wrong datafile to simulate wrong input.
+) -> None:
     """
     Given an ess datafile that does not contain questions to the
         corona experience,
@@ -369,4 +389,8 @@ def test_get_corona_virus_experience_by_country_wrong_dataset_version() -> None:
     Then a DatasetMissingQuestionsError with an appropriate message
         should be raised.
     """
-    ...
+    with pytest.raises(custom_exceptions.DatasetMissingQuestionsError):
+        _ = middleware.get_corona_virus_experience_by_country(
+            happiness_test_data,
+            CountriesLongNames.AUSTRIA,
+        )
