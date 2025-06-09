@@ -162,13 +162,15 @@ def get_political_trust_by_country(
     trust_in_legal_system = _calculate_trust_metric(country_rows, "trstlgl")
     trust_in_party = _calculate_trust_metric(country_rows, "trstprt")
     trust_in_eu = _calculate_trust_metric(country_rows, "trstep")
+    trust_in_united_nations = _calculate_trust_metric(country_rows, "trstun")
 
     return {
         country.value: {
-            "parlament": trust_in_parlament,
-            "legal-system": trust_in_legal_system,
-            "party": trust_in_party,
-            "eu": trust_in_eu,
+            "trust-in-parlament": trust_in_parlament,
+            "trust-in-legal-system": trust_in_legal_system,
+            "trust-in-party": trust_in_party,
+            "trust-in-eu": trust_in_eu,
+            "trust-in-un": trust_in_united_nations,
         }
     }
 
