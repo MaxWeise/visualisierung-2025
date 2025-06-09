@@ -48,10 +48,12 @@ api.add_middleware(
 )
 
 FILTER_FILE = pathlib.Path("./data/json_filter")
-ESS11 = pathlib.Path("./data/ESS11.csv")
-FAKE_ESS = pathlib.Path("./data/ESS00.csv")
 
-DATA_MANAGER = data_manager.DataManager([ESS11, FAKE_ESS])
+# NOTE: Add new datafiles here
+FILES = [
+    pathlib.Path("./data/ESS11.csv"),
+]
+DATA_MANAGER = data_manager.DataManager(FILES)
 
 
 def _get_filter_object(filter_file: pathlib.Path) -> data_model.Filter | None:
