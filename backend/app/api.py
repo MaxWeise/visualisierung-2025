@@ -15,7 +15,7 @@ import datetime
 import json
 import pydantic
 
-from app import middleware
+from app import custom_exceptions, middleware
 from app import data_model
 from app import data_manager
 from app.parties import countries
@@ -334,10 +334,13 @@ async def get_corona_experience():
 
     ret = {}
     for country_value in countries_:
-        data = middleware.get_corona_virus_experience_by_country(
-            DATA, country_value, filter_object
-        )
-        ret.update(data)
+        try:
+            data = middleware.get_corona_virus_experience_by_country(
+                DATA_MANAGER.current_data_set, country_value, filter_object
+            )
+            ret.update(data)
+        except custom_exceptions.DatasetMissingQuestionsError as e:
+            raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     return {
         "data": ret,
@@ -353,16 +356,16 @@ async def get_corona_experience_by_country(country_name):
     try:
         country_value = countries.CountriesLongNames(country_name)
     except ValueError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_corona_virus_experience_by_country(
-        DATA, country_value, filter_object
-    )
+
+    try:
+        data = middleware.get_corona_virus_experience_by_country(
+            DATA_MANAGER.current_data_set, country_value, filter_object
+        )
+    except custom_exceptions.DatasetMissingQuestionsError as e:
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     return {
         "data": data,
