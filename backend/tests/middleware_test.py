@@ -114,10 +114,11 @@ def test_get_plitical_trust_by_country(test_data_political_trust) -> None:
         CountriesLongNames.AUSTRIA,
     )
     expected = {
-        "parlament": 4.5,
-        "legal-system": 4.5,
-        "party": 4.5,
-        "eu": 4.5,
+        "trust-in-parlament": 4.5,
+        "trust-in-legal-system": 4.5,
+        "trust-in-party": 4.5,
+        "trust-in-eu": 4.5,
+        "trust-in-un": 4.5,
     }
     actual_austria = actual.get("austria", None)
     assert actual_austria
@@ -161,10 +162,11 @@ def test_get_plitical_trust_by_country_with_gender_filter(
     )
 
     expected = {
-        "parlament": 4.3,
-        "legal-system": 4.3,
-        "party": 4.3,
-        "eu": 4.3,
+        "trust-in-parlament": 4.3,
+        "trust-in-legal-system": 4.3,
+        "trust-in-party": 4.3,
+        "trust-in-eu": 4.3,
+        "trust-in-un": 4.3,
     }
 
     actual_austria = actual.get("austria", None)
@@ -197,10 +199,11 @@ def test_get_plitical_trust_by_country_with_age_filter(
     )
 
     expected = {
-        "parlament": 2.8,
-        "legal-system": 2.8,
-        "party": 2.8,
-        "eu": 2.8,
+        "trust-in-parlament": 2.8,
+        "trust-in-legal-system": 2.8,
+        "trust-in-party": 2.8,
+        "trust-in-eu": 2.8,
+        "trust-in-un": 2.8,
     }
 
     actual_austria = actual.get("austria", None)
@@ -222,10 +225,11 @@ def test_get_plitical_trust_by_country_with_profession_filter(
     )
 
     expected = {
-        "parlament": 4.33,
-        "legal-system": 4.33,
-        "party": 4.33,
-        "eu": 4.33,
+        "trust-in-parlament": 4.33,
+        "trust-in-legal-system": 4.33,
+        "trust-in-party": 4.33,
+        "trust-in-eu": 4.33,
+        "trust-in-un": 4.33,
     }
 
     actual_austria = actual.get("austria", None)
