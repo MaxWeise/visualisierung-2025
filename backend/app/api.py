@@ -332,5 +332,51 @@ async def get_happiness_by_country(country_name):
     }
 
 
+@api.get("/data/corona-experience")
+async def get_corona_experience():
+    """Get the corona experience for all countries
+
+    The metrics are calculated as a percentage of the coutries population.
+    """
+    countries_ = [country for country in countries.CountriesLongNames]
+    filter_object = _get_filter_object(FILTER_FILE)
+
+    ret = {}
+    for country_value in countries_:
+        data = middleware.get_corona_virus_experience_by_country(
+            DATA, country_value, filter_object
+        )
+        ret.update(data)
+
+    return {
+        "data": ret,
+    }
+
+
+@api.get("/data/corona-experience/{country_name}")
+async def get_corona_experience_by_country(country_name):
+    """Get the corona experience of the countries population.
+
+    The metrics are calculated as a percentage of the coutries population.
+    """
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        return {
+            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
+            "data": None,
+            "error": str(e),
+        }
+
+    filter_object = _get_filter_object(FILTER_FILE)
+    data = middleware.get_corona_virus_experience_by_country(
+        DATA, country_value, filter_object
+    )
+
+    return {
+        "data": data,
+    }
+
+
 if __name__ == "__main__":
     uvicorn.run(api, host="0.0.0.0", port=8000)
