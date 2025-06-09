@@ -15,10 +15,9 @@ import datetime
 import json
 import pydantic
 
-import pandas as pd
-
-from app import middleware
+from app import custom_exceptions, middleware
 from app import data_model
+from app import data_manager
 from app.parties import countries
 
 logger = logging.getLogger("api")
@@ -37,22 +36,24 @@ logger.setLevel(logging.INFO)
 api = FastAPI()
 
 origins = [
-    "http://localhost:5173",  # Adresse deines Frontends
-    # Falls du den Zugriff von überall erlauben willst, kannst du auch "*" nutzen (nicht empfohlen für Produktion)
-    # "*"
+    "http://localhost:5173",
 ]
 
 api.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # erlaubt Requests von diesen Ursprüngen
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],  # erlaubt alle HTTP Methoden (GET, POST, etc.)
-    allow_headers=["*"],  # erlaubt alle Header
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 FILTER_FILE = pathlib.Path("./data/json_filter")
-DATA_FILE = pathlib.Path("./data/ESS11.csv")
-DATA = pd.read_csv(DATA_FILE)
+
+# NOTE: Add new datafiles here
+FILES = [
+    pathlib.Path("./data/ESS11.csv"),
+]
+DATA_MANAGER = data_manager.DataManager(FILES)
 
 
 def _get_filter_object(filter_file: pathlib.Path) -> data_model.Filter | None:
@@ -91,26 +92,20 @@ async def get_filter():
 
     if not FILTER_FILE.exists():
         logger.warning(f"The file {FILTER_FILE} does not exeist.")
-        return {
-            "status-code": fastapi.status.HTTP_404_NOT_FOUND,
-            "data": None,
-            "message": "The filter file is not found. Please create a filter config and post it to the api.",
-        }
+        raise fastapi.HTTPException(
+            status_code=404,
+            detail="The filter file is not found. Please create a filter config and post it to the api.",
+        )
 
     try:
         filter_data = _get_filter_object(FILTER_FILE)
         return {
-            "status-code": fastapi.status.HTTP_200_OK,
             "data": filter_data,
         }
 
     except Exception as e:
         logger.error(f"Reading the file produced the following error: {type(e)}")
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
 
 @api.delete("/filter")
@@ -120,14 +115,12 @@ async def remove_filter():
     if FILTER_FILE.exists():
         os.remove(FILTER_FILE)
         return {
-            "status-code": fastapi.status.HTTP_200_OK,
             "message": "The filter has been removed sucessfully.",
         }
     else:
-        return {
-            "status-code": fastapi.status.HTTP_404_NOT_FOUND,
-            "message": "There is no filter to be removed.",
-        }
+        error_message = "There is no filter to be removed."
+        logger.exception(error_message)
+        raise fastapi.HTTPException(status_code=404, detail=error_message)
 
 
 @api.post("/filter")
@@ -141,19 +134,34 @@ async def set_filter(filter: data_model.Filter):
         with open(FILTER_FILE, "w+") as filter_file:
             json.dump(filter.model_dump_json(), filter_file)
     except Exception as e:
-        logger.error(
+        error_message = (
             f"While writing filters to json, the following error was thrown: {e}"
         )
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "message": "Filter object could not be set. Plese refer to the error filed for more information.",
-            "error": str(e),
-        }
+        logger.error(error_message)
+        raise fastapi.HTTPException(status_code=500, detail=error_message)
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "message": "Filter has been set.",
     }
+
+
+@api.get("/data/datasets")
+async def get_available_datasets():
+    state = DATA_MANAGER.get_state()
+    return {
+        "data": state,
+    }
+
+
+@api.post("/data/datasets")
+async def set_available_datasets(data_set: str):
+    try:
+        DATA_MANAGER.current = data_set
+        return {
+            "message": "Key has been sucessfully set",
+        }
+    except KeyError as e:
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
 
 @api.get("/data/trust-in-politics/")
@@ -172,11 +180,12 @@ async def get_trust_in_parlament():
 
     ret = {}
     for country in countries_:
-        data = middleware.get_political_trust_by_country(DATA, country, filter_object)
+        data = middleware.get_political_trust_by_country(
+            DATA_MANAGER.current_data_set, country, filter_object
+        )
         ret.update(data)
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": ret,
     }
 
@@ -195,17 +204,14 @@ async def get_trust_in_parlament_by_contry(country_name):
     try:
         country_value = countries.CountriesLongNames(country_name)
     except ValueError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_political_trust_by_country(DATA, country_value, filter_object)
+    data = middleware.get_political_trust_by_country(
+        DATA_MANAGER.current_data_set, country_value, filter_object
+    )
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": data,
     }
 
@@ -224,12 +230,11 @@ async def get_party_info_of_europe():
     ret = {}
     for country in countries_:
         data = middleware.get_political_orientation_by_country(
-            DATA, country, filter_object
+            DATA_MANAGER.current_data_set, country, filter_object
         )
         ret.update(data)
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": ret,
     }
 
@@ -247,15 +252,10 @@ async def get_parties_political_information():
     try:
         df1 = middleware.get_party_information(p)
         return {
-            "status-code": fastapi.status.HTTP_200_OK,
             "data": df1,  # type: ignore
         }
     except FileNotFoundError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
 
 @api.get("/data/parties/{country_name}")
@@ -268,19 +268,14 @@ async def get_political_parties_by_country(country_name):
     try:
         country_value = countries.CountriesLongNames(country_name)
     except ValueError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     filter_object = _get_filter_object(FILTER_FILE)
     data = middleware.get_political_orientation_by_country(
-        DATA, country_value, filter_object
+        DATA_MANAGER.current_data_set, country_value, filter_object
     )
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": data,
     }
 
@@ -298,11 +293,12 @@ async def get_happiness():
 
     ret = {}
     for country in countries_:
-        data = middleware.get_happiness_by_country(DATA, country, filter_object)
+        data = middleware.get_happiness_by_country(
+            DATA_MANAGER.current_data_set, country, filter_object
+        )
         ret.update(data)
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": ret,
     }
 
@@ -317,17 +313,14 @@ async def get_happiness_by_country(country_name):
     try:
         country_value = countries.CountriesLongNames(country_name)
     except ValueError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_happiness_by_country(DATA, country_value, filter_object)
+    data = middleware.get_happiness_by_country(
+        DATA_MANAGER.current_data_set, country_value, filter_object
+    )
 
     return {
-        "status-code": fastapi.status.HTTP_200_OK,
         "data": data,
     }
 
@@ -343,10 +336,13 @@ async def get_corona_experience():
 
     ret = {}
     for country_value in countries_:
-        data = middleware.get_corona_virus_experience_by_country(
-            DATA, country_value, filter_object
-        )
-        ret.update(data)
+        try:
+            data = middleware.get_corona_virus_experience_by_country(
+                DATA_MANAGER.current_data_set, country_value, filter_object
+            )
+            ret.update(data)
+        except custom_exceptions.DatasetMissingQuestionsError as e:
+            raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     return {
         "data": ret,
@@ -362,16 +358,16 @@ async def get_corona_experience_by_country(country_name):
     try:
         country_value = countries.CountriesLongNames(country_name)
     except ValueError as e:
-        return {
-            "status-code": fastapi.status.HTTP_500_INTERNAL_SERVER_ERROR,
-            "data": None,
-            "error": str(e),
-        }
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     filter_object = _get_filter_object(FILTER_FILE)
-    data = middleware.get_corona_virus_experience_by_country(
-        DATA, country_value, filter_object
-    )
+
+    try:
+        data = middleware.get_corona_virus_experience_by_country(
+            DATA_MANAGER.current_data_set, country_value, filter_object
+        )
+    except custom_exceptions.DatasetMissingQuestionsError as e:
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
 
     return {
         "data": data,
