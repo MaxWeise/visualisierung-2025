@@ -91,7 +91,7 @@ async def get_filter():
     """Endpoint to acess the current filter settings."""
 
     if not FILTER_FILE.exists():
-        logger.warning(f"The file {FILTER_FILE} does not exeist.")
+        logger.warning("The file %s does not exeist.", FILTER_FILE)
         raise fastapi.HTTPException(
             status_code=404,
             detail="The filter file is not found. Please create a filter config and post it to the api.",
@@ -104,7 +104,7 @@ async def get_filter():
         }
 
     except Exception as e:
-        logger.error(f"Reading the file produced the following error: {type(e)}")
+        logger.error("Reading the file produced the following error: %s", type(e))
         raise fastapi.HTTPException(status_code=500, detail=str(e))
 
 
