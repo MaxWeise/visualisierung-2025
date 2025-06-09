@@ -10,12 +10,14 @@ Created: 16.05.2025
 import pytest
 from app import middleware
 from app.parties.countries import CountriesLongNames
+from app import custom_exceptions
 
 from tests.fixtures import (
     test_filter_object,
     test_parties,
     test_data_political_trust,
     happiness_test_data,
+    corona_test_data,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
@@ -55,7 +57,6 @@ def test_get_political_orientation_by_country(test_parties) -> None:
 def test_get_political_orientation_by_country_with_age_filter(
     test_parties, test_filter_object
 ) -> None:
-
     # Configure the filter object
     af = AgeFilter(
         age18_24=True,
@@ -207,22 +208,6 @@ def test_get_plitical_trust_by_country_with_age_filter(
     assert actual_austria == expected
 
 
-@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
-def test_get_plitical_trust_by_country_with_education_filter(
-    test_data_political_trust, test_filter_object
-) -> None:
-    """Test for the get_political_trust function."""
-    ...
-
-
-@pytest.mark.skip(reason="Filtermechanismus noch nicht implementiert.")
-def test_get_plitical_trust_by_country_with_income_filter(
-    test_data_political_trust, test_filter_object
-) -> None:
-    """Test for the get_political_trust function."""
-    ...
-
-
 def test_get_plitical_trust_by_country_with_profession_filter(
     test_data_political_trust, test_filter_object
 ) -> None:
@@ -321,3 +306,91 @@ def test_get_happiness_by_country_age_filter(
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data,
+        CountriesLongNames.AUSTRIA,
+    )
+
+    expected = {
+        "had-corona-virus": 0.12,
+        "not-had-corona-virus": 0.25,
+        "symptoms-lastet-three-months": 0.12,
+        "still-has-symptoms": 0.12,
+        "received-corona-shot": 0.25,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+
+
+def test_get_corona_virus_experience_by_country_country_not_availabel(
+    corona_test_data,
+) -> None:
+    """
+    Given the name of a country that is not listed in the dataset,
+    When calling the function with that name,
+    Then the JSON object should hold a None value for the country.
+    """
+
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data,
+        CountriesLongNames.ALBANIA,
+    )
+
+    expected = {"albania": None}
+
+    assert actual == expected
+
+
+def test_get_corona_virus_experience_by_country_with_age_filter(
+    corona_test_data, test_filter_object
+) -> None:
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_corona_virus_experience_by_country(
+        corona_test_data, CountriesLongNames.AUSTRIA, filter
+    )
+
+    expected = {
+        "had-corona-virus": 0.2,
+        "not-had-corona-virus": 0.2,
+        "symptoms-lastet-three-months": 0.2,
+        "still-has-symptoms": 0.2,
+        "received-corona-shot": 0.4,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+
+
+def test_get_corona_virus_experience_by_country_wrong_dataset_version(
+    happiness_test_data,  # intentionaly wrong datafile to simulate wrong input.
+) -> None:
+    """
+    Given an ess datafile that does not contain questions to the
+        corona experience,
+    When calling the method on this datafile,
+    Then a DatasetMissingQuestionsError with an appropriate message
+        should be raised.
+    """
+    with pytest.raises(custom_exceptions.DatasetMissingQuestionsError):
+        _ = middleware.get_corona_virus_experience_by_country(
+            happiness_test_data,
+            CountriesLongNames.AUSTRIA,
+        )

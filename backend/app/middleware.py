@@ -9,7 +9,7 @@ import pandas as pd
 from pandas.core.frame import functools
 import logging
 
-from app import data_model
+from app import custom_exceptions, data_model
 from app.parties import countries, parties
 
 
@@ -268,5 +268,114 @@ def get_happiness_by_country(
             "social-meetings": social_meetings,
             "social-activities": social_activities,
             "feeling-safe-alone-in-dark": safe_alone_in_dark,
+        }
+    }
+
+
+def _calculate_corona_metrics(
+    data: pd.DataFrame,
+    col_label: str,
+    search_value: int,
+    excluded_values: list[int],
+) -> float:
+    """Calculate metrics for experiences during COVID.
+
+    The metrics are binary. Metrics are calculated as "what part of the
+    population experienced this".
+
+    Args:
+        data (pandas.DataFrame): The dataframe that holds the data points.
+        col_label (str): The name of the column in the dataframe to analyze.
+        search_value (int): The value that represents the metric being searched for.
+        excluded_values (list[int]): The values that indicate "no data" in the
+            dataset. Each metric defines its own excluded values.
+
+    Returns:
+        The proportion (rounded to two decimal places) of entries in the
+        column that match the `search_value`, relative to the total number of
+        entries (including excluded ones).
+    """
+    data_points: list[int] = list(data[col_label])
+    filtered_excluded = filter(lambda x: x not in excluded_values, data_points)
+    filtered_values = filter(lambda x: x == search_value, filtered_excluded)
+
+    # filtered list only holds occurences of search_values
+    # so we can simply take the length of the list to calculate the metrics
+    return round(len(list(filtered_values)) / len(data_points), 2)
+
+
+def get_corona_virus_experience_by_country(
+    data_frame: pd.DataFrame,
+    country: countries.CountriesLongNames,
+    filter_object: data_model.Filter | None = None,
+) -> dict[str, dict[str, float] | None]:
+    """Extracts COVID-19 related experience metrics for a specific country from the ESS dataset.
+
+    Computes multiple binary metrics reflecting individuals' experiences with
+    COVID-19, such as infection history, symptom persistence, and vaccination
+    status. Filters the dataset for the specified country and applies these
+    calculations to generate a summary.
+
+    Args:
+        data_frame (pandas.DataFrame) The ground data to filter through.
+        country (Countries): String representation of the country that should
+            be filtered for.
+        filter_object (Filter | None): Optional object for applying additional
+            filters to the data.
+
+    Returns:
+        dict[str, dict[str, float] | None]: A dictionary keyed by the country's
+        long name, containing another dictionary with named metrics and their
+        corresponding proportions. Returns None if no data is available for
+        the specified country.
+
+    Raises:
+        DatasetMissingQuestionsError: The necessary questions are not present
+            in the ESS dataset.
+    """
+    expected_column_names = {"respc19a", "respc19a", "symtc19", "symtnc19", "vacc19"}
+
+    for name in expected_column_names:
+        if name not in data_frame.columns:
+            raise custom_exceptions.DatasetMissingQuestionsError(
+                "The dataset does not hold data from covid experiences."
+            )
+
+    logger.info("Calling wiht %s", country)
+    short_country_name = countries.CountryShortNames.get_country_short_name(country)
+    country_rows: pd.DataFrame = data_frame.loc[
+        data_frame["cntry"] == short_country_name.value
+    ]
+
+    if filter_object:
+        country_rows = _filter_data(country_rows, filter_object)
+
+    if len(country_rows) == 0:
+        logger.warning(
+            "No data available for country %s/%s", country, short_country_name
+        )
+        return {country.value: None}
+
+    had_corona_virus = _calculate_corona_metrics(country_rows, "respc19a", 1, [7, 8, 9])
+    not_had_corona_virus = _calculate_corona_metrics(
+        country_rows, "respc19a", 2, [7, 8, 9]
+    )
+    symptoms_lastet_three_months = _calculate_corona_metrics(
+        country_rows, "symtc19", 1, [6, 7, 8, 9]
+    )
+    still_has_symptoms = _calculate_corona_metrics(
+        country_rows, "symtnc19", 1, [6, 7, 8, 9]
+    )
+    received_corona_shot = _calculate_corona_metrics(
+        country_rows, "vacc19", 1, [6, 7, 8, 9]
+    )
+
+    return {
+        country.value: {
+            "had-corona-virus": had_corona_virus,
+            "not-had-corona-virus": not_had_corona_virus,
+            "symptoms-lastet-three-months": symptoms_lastet_three_months,
+            "still-has-symptoms": still_has_symptoms,
+            "received-corona-shot": received_corona_shot,
         }
     }
