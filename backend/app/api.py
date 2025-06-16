@@ -247,15 +247,18 @@ async def get_parties_political_information():
         Tabular information about a country, its parties and their political
         orientation (left, center-left, center, center-right, right).
     """
-    p = pathlib.Path("./data/ess_parties.xlsx")
+    ...
 
-    try:
-        df1 = middleware.get_party_information(p)
-        return {
-            "data": df1,  # type: ignore
-        }
-    except FileNotFoundError as e:
-        raise fastapi.HTTPException(status_code=500, detail=str(e))
+
+@api.get("/data/parties/orientation/{country-name}")
+async def get_parties_political_information_by_country(country_name):
+    """Get information about the political parties in for each country.
+
+    Returns:
+        Tabular information about a country, its parties and their political
+        orientation (left, center-left, center, center-right, right).
+    """
+    ...
 
 
 @api.get("/data/parties/{country_name}")

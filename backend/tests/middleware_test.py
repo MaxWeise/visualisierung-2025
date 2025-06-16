@@ -23,10 +23,39 @@ from tests.fixtures import (
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
 
 
-@pytest.mark.skip(reason="Implemented later")
 def test_get_party_information() -> None:
     """Test for the retrieval of party information."""
-    ...
+
+    test_input = {
+        CountriesLongNames.AUSTRIA.value: {
+            "SPÖ": 0.10,
+            "ÖVP": 0.10,
+            "FPÖ": 0.10,
+            "JETZT": 0.10,
+            "Grüne": 0.10,
+            "KPÖ": 0.10,
+            "NEOS": 0.07,
+            "Other": 0.07,
+            "no data": 0.27,
+        }
+    }
+
+    actual = middleware.get_political_ideology_by_country(
+        test_input, CountriesLongNames.AUSTRIA
+    )
+
+    expected = {
+        "left": 0.1,
+        "center-left": 0.3,
+        "center": 0,
+        "center-right": 0.17,
+        "right": 0.1,
+        "no data": 0.27,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
 
 
 def test_get_political_orientation_by_country(test_parties) -> None:
