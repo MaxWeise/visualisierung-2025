@@ -349,7 +349,7 @@ function App() {
   // Hilfsfunktion: Deaktiviert Sidebar-Buttons außer Homepage, wenn "parties" ausgewählt ist
   const isSidebarButtonDisabled = (btnView: typeof view) => {
     if (selectedOption === 'parties') {
-      return btnView === 'map' || btnView === 'radar';
+      return false;
     }
     return false;
   };

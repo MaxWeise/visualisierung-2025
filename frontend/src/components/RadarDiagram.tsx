@@ -37,15 +37,23 @@ type Props = {
 };
 
 const RadarDiagram: React.FC<Props> = ({ data }) => {
-  const countries = Object.entries(data.data)
-    .filter(([_, value]) => value !== null)
-    .map(([key]) => key);
+  const countries = (() => {
+    const filtered = Object.entries(data.data)
+      .filter(([_, value]) => value !== null)
+      .map(([key]) => key);
+
+    return filtered.length > 0 ? filtered : ['noDataWithThisFilter'];
+  })();
 
   const [selectedCountry1, setSelectedCountry1] = useState(countries[0]);
   const [selectedCountry2, setSelectedCountry2] = useState(countries[1] || countries[0]);
   const [compareMode, setCompareMode] = useState(false);
 
   const getRadarData = () => {
+    if (selectedCountry1 === 'noDataWithThisFilter' || selectedCountry2 === 'noDataWithThisFilter') {
+      return [];
+    }
+
     const data1 = data.data[selectedCountry1];
     const data2 = data.data[selectedCountry2];
     if (!data1 || !data2) return [];
@@ -58,6 +66,8 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
   };
 
   const singleRadarData = (country: string) => {
+    if (country === 'noDataWithThisFilter') return [];
+
     const countryData = data.data[country];
     if (!countryData) return [];
     return Object.entries(countryData).map(([key, value]) => ({
@@ -113,10 +123,11 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                 value={selectedCountry1}
                 onChange={(e) => setSelectedCountry1(e.target.value)}
                 className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
+                disabled={countries[0] === 'noDataWithThisFilter'}
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
-                    {country}
+                    {country === 'noDataWithThisFilter' ? 'No Data With This Filter' : country}
                   </option>
                 ))}
               </select>
@@ -127,10 +138,11 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                 value={selectedCountry2}
                 onChange={(e) => setSelectedCountry2(e.target.value)}
                 className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 transition"
+                disabled={countries[0] === 'noDataWithThisFilter'}
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
-                    {country}
+                    {country === 'noDataWithThisFilter' ? 'No Data With This Filter' : country}
                   </option>
                 ))}
               </select>
@@ -164,10 +176,11 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                 value={selectedCountry1}
                 onChange={(e) => setSelectedCountry1(e.target.value)}
                 className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500 transition"
+                disabled={countries[0] === 'noDataWithThisFilter'}
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
-                    {country}
+                    {country === 'noDataWithThisFilter' ? 'No Data With This Filter' : country}
                   </option>
                 ))}
               </select>
@@ -198,10 +211,11 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                 value={selectedCountry2}
                 onChange={(e) => setSelectedCountry2(e.target.value)}
                 className="w-full p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-green-500 focus:border-green-500 transition"
+                disabled={countries[0] === 'noDataWithThisFilter'}
               >
                 {countries.map((country) => (
                   <option key={country} value={country}>
-                    {country}
+                    {country === 'noDataWithThisFilter' ? 'No Data With This Filter' : country}
                   </option>
                 ))}
               </select>
@@ -214,3 +228,4 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
 };
 
 export default RadarDiagram;
+
