@@ -9,8 +9,10 @@ import pandas as pd
 from pandas.core.frame import functools
 import logging
 
+from pandas.core.tools.datetimes import cast_from_unit_vectorized
+
 from app import custom_exceptions, data_model
-from app.parties import countries, parties
+from app.parties import countries, parties, political_orientation
 
 
 logger = logging.getLogger("api.middleware")
@@ -32,24 +34,83 @@ def _filter_data(
     return country_rows
 
 
-def get_party_information(excel_file: pathlib.Path) -> pd.DataFrame | None:
-    """Get information about political parties from an excel file.
+def get_political_ideology_by_country(
+    voted_countries: dict[str, dict[str, float]],
+    country: countries.CountriesLongNames,
+) -> dict[str, dict[str, float]] | None:
+    """
+    Aggregates vote percentages by political ideology for a given country.
+
+    For each party in the provided election results, this function maps its vote
+    percentage to a corresponding political orientation (left, center-left, center,
+    center-right, right, or no data) based on a predefined lookup table. The result
+    is a dictionary showing the total percentage of votes aligned with each ideology
+    for the specified country.
 
     Args:
-        file_ (str | pathlib.Path): Path to an exel file.
-            Accepts strings, but will cast the string to
+        voted_countries (dict[str, dict[str, float]]):
+            A dictionary mapping country names to party vote distributions. Each inner
+            dictionary maps party names to their corresponding vote percentages.
+        country (countries.CountriesLongNames):
+            The country for which the ideology breakdown should be computed.
 
     Returns:
-        The data from the excel file as dataframe.
+        dict[str, dict[str, float]]:
+            A dictionary with the country name as the key, and a nested dictionary
+            mapping political orientations to their total vote percentages, rounded
+            to two decimal places.
 
     Raises:
-        FileNotFoundError: The file specified by the path does not exist.
-    """
-    if not excel_file.exists():
-        raise FileNotFoundError(f"This file could not be found: {excel_file}")
+        KeyError: If there is no ideology mapping available for the specified country.
 
-    df = pd.read_excel(excel_file)
-    return df
+    Notes:
+        - Only countries with non-null vote data are expected as input.
+        - Parties with missing or unmapped ideology data are grouped under "no data".
+    """
+    election_data = voted_countries[country]
+
+    # Reverse the lut
+    index_to_name_lut: dict[int, str] | None = parties.available_parties.get(country)
+    if not index_to_name_lut:
+        logger.warning(f"No value for {country}.")
+        return
+
+    name_to_index_lut = {v: k for k, v in index_to_name_lut.items()}
+
+    party_ideology_lookup_table = political_orientation.available_parties.get(country)
+    if not party_ideology_lookup_table:
+        raise KeyError(f"No value for {country}.")
+
+    ret: dict[str, float] = {
+        "left": 0,
+        "center-left": 0,
+        "center": 0,
+        "center-right": 0,
+        "right": 0,
+        "no data": 0,
+    }
+    for party, value in election_data.items():
+        # Get the index for a given party name
+        party_index = name_to_index_lut.get(party)
+        if not party_index:
+            orientation = "no data"
+        else:
+            orientation = party_ideology_lookup_table.get(party_index)
+
+            if not orientation:
+                logger.warning(
+                    "Got orientation = %s for patry_index = %s",
+                    orientation,
+                    party_index,
+                )
+                continue
+
+        new_value = ret.get(orientation, 0) + value
+        ret[orientation] = new_value
+
+    ret = {k: round(v, 2) for k, v in ret.items()}
+
+    return {country.value: ret}
 
 
 def get_political_orientation_by_country(
