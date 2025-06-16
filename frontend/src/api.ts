@@ -32,6 +32,18 @@ export async function fetchPartiesData() {
   return res.json();
 }
 
+export async function fetchPartiesOrientationData() {
+  const res = await fetch(`${API_BASE_URL}/data/parties/orientation`);
+  if (!res.ok) throw new Error('Failed to fetch partiesOrientation data');
+  return res.json();
+}
+
+export async function fetchCoronaData() {
+  const res = await fetch(`${API_BASE_URL}/data/corona-experience/`);
+  if (!res.ok) throw new Error('Failed to fetch corona-expierence data');
+  return res.json();
+}
+
 export async function postFilter(body: any) {
   const res = await fetch(`${API_BASE_URL}/filter`, {
     method: 'POST',

@@ -21,6 +21,8 @@ import {
   fetchHappinessData,
   fetchPoliticalClimateData,
   fetchPartiesData,
+  fetchPartiesOrientationData,
+  fetchCoronaData,
   postFilter,
 } from './api';
 
@@ -103,11 +105,18 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     transition: 'all 0.3s ease',
+    userSelect: 'none' as const,
   },
   sidebarButtonActive: {
     backgroundColor: '#5c6ac4',
     color: '#fff',
     boxShadow: '0 4px 15px rgba(92,106,196,0.6)',
+  },
+  sidebarButtonDisabled: {
+    cursor: 'not-allowed',
+    color: '#a1a1aa',
+    backgroundColor: '#e5e7eb',
+    boxShadow: 'none',
   },
   filtersContainer: {
     width: 280,
@@ -250,8 +259,12 @@ function App() {
           case 'politicalClimate':
             jsonData = await fetchPoliticalClimateData();
             break;
-          case 'parties':
-            jsonData = await fetchPartiesData();
+          case 'parties': {     
+             jsonData = await fetchPartiesOrientationData();
+            break;
+          }
+          case 'corona':
+            jsonData = await fetchCoronaData();
             break;
           default:
             jsonData = null;
@@ -269,7 +282,6 @@ function App() {
   const handlePostFilter = async () => {
     const filterGroups = { gender, age, education, profession, income };
 
-    // Validierung: Mindestens ein Haken pro Kategorie
     for (const [category, values] of Object.entries(filterGroups)) {
       const anySelected = Object.values(values).some((v) => v);
       if (!anySelected) {
@@ -279,7 +291,7 @@ function App() {
       }
     }
 
-    setFilterError(null); // Fehler zurücksetzen, wenn alle Kategorien gültig sind
+    setFilterError(null);
 
     const body = {
       selected_object: selectedOption,
@@ -287,7 +299,7 @@ function App() {
     };
 
     try {
-      const response = await postFilter(body);
+      await postFilter(body);
 
       setPostStatus('Filter applied successfully!');
       setTimeout(() => setPostStatus(null), 3000);
@@ -303,6 +315,9 @@ function App() {
         case 'parties':
           jsonData = await fetchPartiesData();
           break;
+        case 'corona':
+          jsonData = await fetchCoronaData();
+          break;
         default:
           jsonData = null;
       }
@@ -315,21 +330,29 @@ function App() {
   };
 
   const tourSteps = [
-    { target: '.sidebar-homepage', content: 'Homepage zeigt allgemeine Informationen.' },
-    { target: '.sidebar-map', content: 'Hier siehst du Daten auf einer Europakarte.' },
-    { target: '.sidebar-radar', content: 'Vergleiche Werte im Radar-Diagramm.' },
-    { target: '.sidebar-chart', content: 'Sieh dir Balkendiagramme an.' },
-    { target: '.select-analysis', content: 'Wähle eine Analyse aus.' },
-    { target: '.filter-gender', content: 'Filtere nach Geschlecht.' },
-    { target: '.filter-age', content: 'Filtere nach Altersgruppen.' },
-    { target: '.filter-education', content: 'Filtere nach Bildung.' },
-    { target: '.filter-profession', content: 'Filtere nach Beruf.' },
-    { target: '.filter-income', content: 'Filtere nach Einkommen.' },
+    { target: '.sidebar-homepage', content: 'The landing page shows general information about the project, the objectives and where the data comes from.' },
+    { target: '.sidebar-map', content: 'In this tab, the data is displayed on a choropleth map. This shows Europe divided into the countries.' },
+    { target: '.sidebar-radar', content: 'Here, data can be compared using radar charts to enable a more detailed analysis of individual countries.' },
+    { target: '.sidebar-chart', content: 'This tab displays bar charts for a better comparison.' },
+    { target: '.select-analysis', content: 'Here you can choose one of the different topics.' },
+    { target: '.filter-gender', content: 'Filter by gender' },
+    { target: '.filter-age', content: 'Filter by age Group' },
+    { target: '.filter-education', content: 'Filter according to education' },
+    { target: '.filter-profession', content: 'Filter according to professional Status.' },
+    { target: '.filter-income', content: 'Filter by income' },
   ];
 
   // Hover states for buttons
   const [hoveredButton, setHoveredButton] = useState<string | null>(null);
   const [hoveredApplyButton, setHoveredApplyButton] = useState(false);
+
+  // Hilfsfunktion: Deaktiviert Sidebar-Buttons außer Homepage, wenn "parties" ausgewählt ist
+  const isSidebarButtonDisabled = (btnView: typeof view) => {
+    if (selectedOption === 'parties') {
+      return btnView === 'map' || btnView === 'radar';
+    }
+    return false;
+  };
 
   return (
     <>
@@ -369,74 +392,88 @@ function App() {
       )}
 
       <div style={styles.appContainer}>
-        <nav style={styles.sidebar}>
+        <aside style={styles.sidebar}>
           <button
             className="sidebar-homepage"
             style={{
               ...styles.sidebarButton,
               ...(view === 'homepage' ? styles.sidebarButtonActive : {}),
+              ...(isSidebarButtonDisabled('homepage') ? styles.sidebarButtonDisabled : {}),
             }}
-            onClick={() => setView('homepage')}
-            title="Homepage"
+            onClick={() => !isSidebarButtonDisabled('homepage') && setView('homepage')}
+            disabled={isSidebarButtonDisabled('homepage')}
+            title={isSidebarButtonDisabled('homepage') ? 'Disabled for Parties selection' : 'Homepage'}
           >
             🏠
           </button>
+
           <button
             className="sidebar-map"
             style={{
               ...styles.sidebarButton,
               ...(view === 'map' ? styles.sidebarButtonActive : {}),
+              ...(isSidebarButtonDisabled('map') ? styles.sidebarButtonDisabled : {}),
             }}
-            onClick={() => setView('map')}
-            title="Map"
+            onClick={() => !isSidebarButtonDisabled('map') && setView('map')}
+            disabled={isSidebarButtonDisabled('map')}
+            title={isSidebarButtonDisabled('map') ? 'Disabled for Parties selection' : 'Europe Map'}
           >
             🗺️
           </button>
+
           <button
             className="sidebar-radar"
             style={{
               ...styles.sidebarButton,
               ...(view === 'radar' ? styles.sidebarButtonActive : {}),
+              ...(isSidebarButtonDisabled('radar') ? styles.sidebarButtonDisabled : {}),
             }}
-            onClick={() => setView('radar')}
-            title="Radar Diagram"
+            onClick={() => !isSidebarButtonDisabled('radar') && setView('radar')}
+            disabled={isSidebarButtonDisabled('radar')}
+            title={isSidebarButtonDisabled('radar') ? 'Disabled for Parties selection' : 'Radar Diagram'}
           >
-            📈
+            📡
           </button>
+
           <button
             className="sidebar-chart"
             style={{
               ...styles.sidebarButton,
               ...(view === 'chart' ? styles.sidebarButtonActive : {}),
+              ...(isSidebarButtonDisabled('chart') ? styles.sidebarButtonDisabled : {}),
             }}
-            onClick={() => setView('chart')}
-            title="Stacked Bar Chart"
+            onClick={() => !isSidebarButtonDisabled('chart') && setView('chart')}
+            disabled={isSidebarButtonDisabled('chart')}
+            title={isSidebarButtonDisabled('chart') ? 'Disabled for Parties selection' : 'Stacked Bar Chart'}
           >
             📊
           </button>
-        </nav>
+        </aside>
 
-        <section style={styles.filtersContainer}>
+        <aside style={styles.filtersContainer}>
           <select
             className="select-analysis"
             value={selectedOption}
             onChange={(e) => setSelectedOption(e.target.value)}
             style={styles.selectAnalysis}
           >
-            <option value="">-- Select analysis --</option>
+            <option value="" disabled>
+              Select Analysis
+            </option>
             <option value="happiness">Happiness</option>
             <option value="politicalClimate">Political Climate</option>
             <option value="parties">Parties</option>
+            <option value="corona">Corona</option>
           </select>
 
           <div className="filter-gender" style={styles.filterGroup}>
             <div style={styles.filterTitle}>Gender</div>
-            {Object.entries(gender).map(([key, value]) => (
+            {Object.entries(gender).map(([key, checked]) => (
               <label key={key} style={styles.checkboxLabel}>
                 <input
                   type="checkbox"
                   name={key}
-                  checked={value}
+                  checked={checked}
                   onChange={handleChange(setGender)}
                   style={styles.checkboxInput}
                 />
@@ -447,12 +484,12 @@ function App() {
 
           <div className="filter-age" style={styles.filterGroup}>
             <div style={styles.filterTitle}>Age</div>
-            {Object.entries(age).map(([key, value]) => (
+            {Object.entries(age).map(([key, checked]) => (
               <label key={key} style={styles.checkboxLabel}>
                 <input
                   type="checkbox"
                   name={key}
-                  checked={value}
+                  checked={checked}
                   onChange={handleChange(setAge)}
                   style={styles.checkboxInput}
                 />
@@ -463,12 +500,12 @@ function App() {
 
           <div className="filter-education" style={styles.filterGroup}>
             <div style={styles.filterTitle}>Education</div>
-            {Object.entries(education).map(([key, value]) => (
+            {Object.entries(education).map(([key, checked]) => (
               <label key={key} style={styles.checkboxLabel}>
                 <input
                   type="checkbox"
                   name={key}
-                  checked={value}
+                  checked={checked}
                   onChange={handleChange(setEducation)}
                   style={styles.checkboxInput}
                 />
@@ -479,12 +516,12 @@ function App() {
 
           <div className="filter-profession" style={styles.filterGroup}>
             <div style={styles.filterTitle}>Profession</div>
-            {Object.entries(profession).map(([key, value]) => (
+            {Object.entries(profession).map(([key, checked]) => (
               <label key={key} style={styles.checkboxLabel}>
                 <input
                   type="checkbox"
                   name={key}
-                  checked={value}
+                  checked={checked}
                   onChange={handleChange(setProfession)}
                   style={styles.checkboxInput}
                 />
@@ -495,12 +532,12 @@ function App() {
 
           <div className="filter-income" style={styles.filterGroup}>
             <div style={styles.filterTitle}>Income</div>
-            {Object.entries(income).map(([key, value]) => (
+            {Object.entries(income).map(([key, checked]) => (
               <label key={key} style={styles.checkboxLabel}>
                 <input
                   type="checkbox"
                   name={key}
-                  checked={value}
+                  checked={checked}
                   onChange={handleChange(setIncome)}
                   style={styles.checkboxInput}
                 />
@@ -521,11 +558,19 @@ function App() {
             Apply Filter
           </button>
 
-          {postStatus && !filterError && (
-            <div style={styles.postStatusSuccess}>{postStatus}</div>
+          {filterError && <p style={{ color: '#dc2626', marginTop: 12 }}>{filterError}</p>}
+          {postStatus && (
+            <p
+              style={
+                postStatus.includes('successfully')
+                  ? styles.postStatusSuccess
+                  : styles.postStatusError
+              }
+            >
+              {postStatus}
+            </p>
           )}
-          {filterError && <div style={styles.postStatusError}>{filterError}</div>}
-        </section>
+        </aside>
 
         <main style={styles.mainContent}>
           {view === 'homepage' && <HomePage />}
@@ -539,45 +584,31 @@ function App() {
 }
 
 function formatKeyLabel(key: string): string {
-  // Hilfsfunktion um Keys wie 'age18_24' in lesbare Labels zu verwandeln
-  if (key === 'male') return 'Male';
-  if (key === 'female') return 'Female';
-  if (key === 'diverse') return 'Diverse';
+  const mapLabels: Record<string, string> = {
+    male: 'Male',
+    female: 'Female',
+    diverse: 'Diverse',
+    age18_24: '18-24',
+    age25_34: '25-34',
+    age35_44: '35-44',
+    age45_54: '45-54',
+    age55_64: '55-64',
+    age65_74: '65-74',
+    age75_84: '75-84',
+    age85: '85+',
+    none: 'None',
+    primary: 'Primary',
+    secondary: 'Secondary',
+    university: 'University',
+    employed: 'Employed',
+    unemployed: 'Unemployed',
+    retired: 'Retired',
+    low: 'Low',
+    medium: 'Medium',
+    high: 'High',
+  };
 
-  if (key.startsWith('age')) {
-    return key
-      .replace('age', '')
-      .replace('_', '-')
-      .replace(/_/g, '')
-      .replace(/-/g, '-');
-  }
-
-  // Bildung etc.
-  switch (key) {
-    case 'none':
-      return 'None';
-    case 'primary':
-      return 'Primary';
-    case 'secondary':
-      return 'Secondary';
-    case 'university':
-      return 'University';
-    case 'employed':
-      return 'Employed';
-    case 'unemployed':
-      return 'Unemployed';
-    case 'retired':
-      return 'Retired';
-    case 'low':
-      return 'Low';
-    case 'medium':
-      return 'Medium';
-    case 'high':
-      return 'High';
-  }
-
-  // fallback: Schlüssel als Text, erstes Wort groß
-  return key.charAt(0).toUpperCase() + key.slice(1);
+  return mapLabels[key] ?? key;
 }
 
 export default App;

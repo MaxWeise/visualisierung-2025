@@ -36,7 +36,7 @@ logger.setLevel(logging.INFO)
 api = FastAPI()
 
 origins = [
-    "http://localhost:5173",
+    "http://localhost:8080",
 ]
 
 api.add_middleware(
