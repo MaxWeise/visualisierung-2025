@@ -37,22 +37,44 @@ def _filter_data(
 def get_political_ideology_by_country(
     voted_countries: dict[str, dict[str, float]],
     country: countries.CountriesLongNames,
-) -> dict[str, dict[str, float]]:
-    """Get the political ideology for all parties for each country.
+) -> dict[str, dict[str, float]] | None:
+    """
+    Aggregates vote percentages by political ideology for a given country.
 
-    For each party, a orientation has been determined (left, center-left, center, center-right, right). This function maps the votes of each country to the political spectrum.
+    For each party in the provided election results, this function maps its vote
+    percentage to a corresponding political orientation (left, center-left, center,
+    center-right, right, or no data) based on a predefined lookup table. The result
+    is a dictionary showing the total percentage of votes aligned with each ideology
+    for the specified country.
 
-    The function should only take dicts, where the country name mapps to a
-    non-null dict.
+    Args:
+        voted_countries (dict[str, dict[str, float]]):
+            A dictionary mapping country names to party vote distributions. Each inner
+            dictionary maps party names to their corresponding vote percentages.
+        country (countries.CountriesLongNames):
+            The country for which the ideology breakdown should be computed.
+
+    Returns:
+        dict[str, dict[str, float]]:
+            A dictionary with the country name as the key, and a nested dictionary
+            mapping political orientations to their total vote percentages, rounded
+            to two decimal places.
+
+    Raises:
+        KeyError: If there is no ideology mapping available for the specified country.
+
+    Notes:
+        - Only countries with non-null vote data are expected as input.
+        - Parties with missing or unmapped ideology data are grouped under "no data".
     """
     election_data = voted_countries[country]
-    # Clean data from useless values
-    # _ = election_data.pop("no data")
-    # _ = election_data.pop("other")
-    # _ = election_data.pop("Other")
 
     # Reverse the lut
-    index_to_name_lut = parties.available_parties.get(country)
+    index_to_name_lut: dict[int, str] | None = parties.available_parties.get(country)
+    if not index_to_name_lut:
+        logger.warning(f"No value for {country}.")
+        return
+
     name_to_index_lut = {v: k for k, v in index_to_name_lut.items()}
 
     party_ideology_lookup_table = political_orientation.available_parties.get(country)
@@ -83,7 +105,7 @@ def get_political_ideology_by_country(
                 )
                 continue
 
-        new_value = ret[orientation] + value
+        new_value = ret.get(orientation, 0) + value
         ret[orientation] = new_value
 
     ret = {k: round(v, 2) for k, v in ret.items()}

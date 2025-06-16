@@ -6,7 +6,7 @@ Created: 10.05.2025
 
 import os
 import pathlib
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 import fastapi
 import uvicorn
@@ -247,7 +247,30 @@ async def get_parties_political_information():
         Tabular information about a country, its parties and their political
         orientation (left, center-left, center, center-right, right).
     """
-    ...
+    countries_ = [country for country in countries.CountriesLongNames]
+    filter_object = _get_filter_object(FILTER_FILE)
+
+    ret = {}
+    for country in countries_:
+        data = middleware.get_political_orientation_by_country(
+            DATA_MANAGER.current_data_set, country, filter_object
+        )
+
+        if not data:
+            logger.error("Got no data for country = %s", country)
+            continue
+
+        ideology_data = middleware.get_political_ideology_by_country(data, country)  # type: ignore
+
+        if not ideology_data:
+            logger.error("Got no ideology data for country = %s", country)
+            continue
+
+        ret.update(ideology_data)
+
+    return {
+        "data": ret,
+    }
 
 
 @api.get("/data/parties/orientation/{country-name}")
@@ -258,7 +281,22 @@ async def get_parties_political_information_by_country(country_name):
         Tabular information about a country, its parties and their political
         orientation (left, center-left, center, center-right, right).
     """
-    ...
+    try:
+        country_value = countries.CountriesLongNames(country_name)
+    except ValueError as e:
+        raise fastapi.HTTPException(status_code=500, detail=str(e))
+
+    filter_object = _get_filter_object(FILTER_FILE)
+    data = middleware.get_political_orientation_by_country(
+        DATA_MANAGER.current_data_set, country_value, filter_object
+    )
+
+    if not data:
+        raise fastapi.HTTPException(status_code=500, detail="got no data")
+
+    ideology_data = middleware.get_political_ideology_by_country(data, country_value)  # type: ignore
+
+    return {"data": ideology_data}
 
 
 @api.get("/data/parties/{country_name}")

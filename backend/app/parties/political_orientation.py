@@ -205,7 +205,7 @@ _netherlands = {
     5: "center-right",
     6: "center",
     7: "center-right",
-    8: "left-wing",
+    8: "left",
     9: "right",
     10: "left",
     11: "center",
@@ -225,22 +225,17 @@ _norway = {
     5: "center",
     6: "center-left",
     7: "center-right",
-    8: "right-wing",
+    8: "right",
     9: "left",
     10: "center",
 }
 
 _poland = {
-    1,
-    "center",
-    2,
-    "right",
-    3,
-    "center",
-    4,
-    "left",
-    5,
-    "right",
+    1: "center",
+    2: "right",
+    3: "center",
+    4: "left",
+    5: "right",
 }
 
 _portugal = {
@@ -316,7 +311,7 @@ _slovenia = {
     1: "center-left",
     2: "center",
     3: "center-left",
-    4: "left-wing",
+    4: "left",
     5: "center-left",
     6: "center-right",
     7: "center-left",
@@ -404,7 +399,7 @@ _united_kingdom = {
 }
 
 
-available_parties = {
+available_parties: dict[CountriesLongNames, dict[int, str]] = {
     CountriesLongNames.AUSTRIA: _austria,
     CountriesLongNames.BELGIUM: _belgium,
     CountriesLongNames.CROATIA: _croatia,
