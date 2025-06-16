@@ -206,7 +206,7 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
           onChange={(e) => setSelectedField(e.target.value)}
         >
           <option value="" disabled>
-            Feld wählen…
+            Choose…
           </option>
           {fieldOptions.map((field) => (
             <option key={field} value={field}>
@@ -307,7 +307,6 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
             {(() => {
               const total = Object.values(popup.data).reduce((acc, val) => acc + val, 0);
               return Object.entries(popup.data).map(([key, value]) => {
-                const percent = total === 0 ? 0 : ((value / total) * 100).toFixed(2);
                 return (
                   <div
                     key={key}
@@ -319,7 +318,7 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
                     }}
                   >
                     <span>{key}</span>
-                    <span style={{ fontWeight: '600' }}>{percent}%</span>
+                    <span style={{ fontWeight: '600' }}>{value}</span>
                   </div>
                 );
               });
