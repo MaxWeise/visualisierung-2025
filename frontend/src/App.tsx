@@ -302,15 +302,15 @@ function App() {
     retired: true,
   });
   const [income, setIncome] = useState({ low: true, medium: true, high: true });
-
   const [data, setData] = useState<any>(null);
   const [showPopup, setShowPopup] = useState(true);
   const [runTour, setRunTour] = useState(false);
   const [showInfoPopup, setShowInfoPopup] = useState(false);
   const [showSelectionNotification, setShowSelectionNotification] = useState(false);
-
   const [postStatus, setPostStatus] = useState<string | null>(null);
   const [filterError, setFilterError] = useState<string | null>(null);
+  const [hoveredButton, setHoveredButton] = useState<string | null>(null);
+  const [hoveredApplyButton, setHoveredApplyButton] = useState(false);
 
   const handleChange = (setFn: any) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFn((prev: any) => ({
@@ -427,24 +427,59 @@ function App() {
   };
 
   const tourSteps = [
-    { target: '.sidebar-homepage', content: 'The landing page shows general information about the project, the objectives, and where the data comes from.' },
-    { target: '.sidebar-map', content: 'In this tab, the data is displayed on a choropleth map. This shows Europe divided into the countries.' },
-    { target: '.sidebar-radar', content: 'Here, data can be compared using radar charts to enable a more detailed analysis of individual countries.' },
-    { target: '.sidebar-chart', content: 'This tab displays bar charts for a better comparison.' },
-    { target: '.select-analysis', content: 'Here you can choose one of the different topics.' },
-    { target: '.filter-gender', content: 'Filter by gender.' },
-    { target: '.filter-age', content: 'Filter by age group.' },
-    { target: '.filter-education', content: 'Filter according to education.' },
-    { target: '.filter-profession', content: 'Filter according to professional status.' },
-    { target: '.filter-income', content: 'Filter by income.' },
-    { target: '.info-button', content: 'Click here to get more information about the selected analysis.' },
-    { target: '.apply-filter-button', content: 'After selecting your filters, click here to apply them and see the results.' },
-    { target: '.select-analysis', content: 'Remember, first select an analysis option to proceed with the visualization.' },
+    {
+      target: '.sidebar-homepage',
+      content: 'The landing page shows general information about the project, the objectives, and where the data comes from.',
+    },
+    {
+      target: '.sidebar-map',
+      content: 'In this tab, the data is displayed on a choropleth map. This shows Europe divided into the countries.',
+    },
+    {
+      target: '.sidebar-radar',
+      content: 'Here, data can be compared using radar charts to enable a more detailed analysis of individual countries.',
+    },
+    {
+      target: '.sidebar-chart',
+      content: 'This tab displays bar charts for a better comparison.',
+    },
+    {
+      target: '.select-analysis',
+      content: 'Here you can choose one of the different topics.',
+    },
+    {
+      target: '.filter-gender',
+      content: 'Filter by gender.',
+    },
+    {
+      target: '.filter-age',
+      content: 'Filter by age group.',
+    },
+    {
+      target: '.filter-education',
+      content: 'Filter according to education.',
+    },
+    {
+      target: '.filter-profession',
+      content: 'Filter according to professional status.',
+    },
+    {
+      target: '.filter-income',
+      content: 'Filter by income.',
+    },
+    {
+      target: '.info-button',
+      content: 'Click here to get more information about the selected analysis.',
+    },
+    {
+      target: '.apply-filter-button',
+      content: 'After selecting your filters, click here to apply them and see the results.',
+    },
+    {
+      target: '.select-analysis',
+      content: 'Remember, first select an analysis option to proceed with the visualization.',
+    },
   ];
-
-
-  const [hoveredButton, setHoveredButton] = useState<string | null>(null);
-  const [hoveredApplyButton, setHoveredApplyButton] = useState(false);
 
   const isSidebarButtonDisabled = (btnView: typeof view) => {
     if (selectedOption === 'parties') {
@@ -521,6 +556,8 @@ function App() {
         showProgress
         showSkipButton
         styles={{ options: { zIndex: 10000 } }}
+        scrollToFirstStep
+        spotlightClicks
       />
 
       {showPopup && (
@@ -629,6 +666,7 @@ function App() {
           </select>
 
           <button
+            className="info-button"
             style={{
               ...styles.infoButton,
               ...(!selectedOption ? styles.infoButtonDisabled : {}),
@@ -720,6 +758,7 @@ function App() {
           </div>
 
           <button
+            className="apply-filter-button"
             style={{
               ...styles.applyFilterButton,
               ...(hoveredApplyButton ? styles.applyFilterButtonHover : {}),

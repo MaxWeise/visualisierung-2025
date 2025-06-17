@@ -6,7 +6,7 @@
  * Author:       Oliver Gottwald
  *
  * Description:
- * 
+ *
  * ==========================================================
  */
 
@@ -103,6 +103,16 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
   }, []);
 
   useEffect(() => {
+    if (!data || !data.data) return;
+
+    // Setze den Standardwert auf das erste Element der fieldOptions
+    const fieldOptions = Object.keys(Object.values(data.data).find(Boolean) ?? {});
+    if (fieldOptions.length > 0) {
+      setSelectedField(fieldOptions[0]);
+    }
+  }, [data]);
+
+  useEffect(() => {
     if (!dimensions.width || !dimensions.height || !selectedField) return;
 
     const renderMap = async () => {
@@ -189,9 +199,7 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
     renderMap();
   }, [data, selectedCountry, dimensions, selectedField]);
 
-  const fieldOptions = Object.keys(
-    Object.values(data.data).find(Boolean) ?? {}
-  );
+  const fieldOptions = Object.keys(Object.values(data?.data ?? {}).find(Boolean) ?? {});
 
   return (
     <div
@@ -205,12 +213,9 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
     >
       <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 20 }}>
         <select
-          value={selectedField ?? ''}
+          value={selectedField || ''}
           onChange={(e) => setSelectedField(e.target.value)}
         >
-          <option value="" disabled>
-            Choose…
-          </option>
           {fieldOptions.map((field) => (
             <option key={field} value={field}>
               {field}
@@ -334,3 +339,4 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 };
 
 export default EuropeMap;
+
