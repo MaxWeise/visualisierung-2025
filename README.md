@@ -1,5 +1,12 @@
 # Starten der Anwendung
-Um die Anwendung zu starten, ist eine Docker Installation nötig. Sobald docker
+Im Repo ist der Branch `evaluation/visualisuerung` für die Evaluation der
+Anwendung vorgesehen. Dieser Branch wird nur für Entsprechende Ereignisse
+(Evaluation, Endabgabe) mit den dafür notwendigen Änderungen aktualisiert.
+Auf den anderen Branches werden (sofern möglich) Änderungen weiterhin
+durchgeführt und Feedback eingearbeitet. Deshalb sollte der branch `evaluation/visualisuerung`
+für die Evaluation ausgeckeckt werden.
+
+Um die Anwendung zu verwenden, ist eine Docker Installation nötig. Sobald docker
 installiert ist, kann der Source Code heruntergeladen werden (entweder über
 `git clone` oder als zip-Archiv). Im Ordner `vis25` befindet sich eine
 `compose.yaml` Datei, die alle Informationen bereitstellt, damit Docker die
