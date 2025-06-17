@@ -4,12 +4,10 @@ Created: 10.05.2025
 @author: Max Weise
 """
 
-import pathlib
 import pandas as pd
 from pandas.core.frame import functools
 import logging
 
-from pandas.core.tools.datetimes import cast_from_unit_vectorized
 
 from app import custom_exceptions, data_model
 from app.parties import countries, parties, political_orientation
@@ -247,7 +245,9 @@ def _min_max_scaler(x: int, x_min: int, x_max: int) -> float:
     Returns:
         A scaled value between 0 and 1.
     """
-    return (x - x_min) / (x_max - x_min)
+
+    # Add a realy small value to avoid zero division error
+    return (x - x_min) / (x_max - x_min + 10**-100)
 
 
 def _calculate_happiness_metrics(
