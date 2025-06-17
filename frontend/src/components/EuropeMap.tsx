@@ -105,7 +105,8 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
   useEffect(() => {
     if (!dimensions.width || !dimensions.height || !selectedField) return;
 
-    d3.json('/europe.json').then((geojson: any) => {
+    const renderMap = async () => {
+      const geojson = await d3.json('/europe.json');
       if (!geojson) return;
 
       const { width, height } = dimensions;
@@ -183,7 +184,9 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
         setSelectedCountry(null);
         setPopup(null);
       });
-    });
+    };
+
+    renderMap();
   }, [data, selectedCountry, dimensions, selectedField]);
 
   const fieldOptions = Object.keys(
@@ -331,5 +334,3 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 };
 
 export default EuropeMap;
-
-
