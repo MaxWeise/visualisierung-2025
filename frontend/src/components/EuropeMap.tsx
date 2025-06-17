@@ -6,7 +6,7 @@
  * Author:       Oliver Gottwald
  *
  * Description:
- * 
+ *
  * ==========================================================
  */
 
@@ -86,6 +86,7 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [popup, setPopup] = useState<PopupData>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [selectedField, setSelectedField] = useState<string | null>(null);
 
   useEffect(() => {
     const updateSize = () => {
@@ -97,19 +98,28 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
       }
     };
     updateSize();
-
     window.addEventListener('resize', updateSize);
     return () => window.removeEventListener('resize', updateSize);
   }, []);
 
   useEffect(() => {
-    if (!dimensions.width || !dimensions.height) return;
+    if (!data || !data.data) return;
 
-    d3.json('/europe.json').then((geojson: any) => {
+    // Setze den Standardwert auf das erste Element der fieldOptions
+    const fieldOptions = Object.keys(Object.values(data.data).find(Boolean) ?? {});
+    if (fieldOptions.length > 0) {
+      setSelectedField(fieldOptions[0]);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (!dimensions.width || !dimensions.height || !selectedField) return;
+
+    const renderMap = async () => {
+      const geojson = await d3.json('/europe.json');
       if (!geojson) return;
 
       const { width, height } = dimensions;
-
       const svg = d3.select(svgRef.current);
       svg.selectAll('*').remove();
 
@@ -125,7 +135,6 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
         .translate([width / 2, height / 2]);
 
       const path = d3.geoPath().projection(projection);
-
       const g = svg.append('g');
 
       const zoomBehavior = d3.zoom<SVGSVGElement, unknown>()
@@ -136,27 +145,33 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 
       svg.call(zoomBehavior as any);
 
+      const fieldValues = Object.values(data.data)
+        .filter(Boolean)
+        .map(d => d?.[selectedField] ?? 0)
+        .filter(val => typeof val === 'number');
+
+      const min = d3.min(fieldValues) ?? 0;
+      const max = d3.max(fieldValues) ?? 1;
+
+      const colorScale = d3.scaleSequential(d3.interpolateYlGnBu).domain([min, max]);
+
       g.selectAll('path')
         .data(geojson.features)
         .enter()
         .append('path')
         .attr('d', path as any)
         .attr('fill', (d: any) => {
-          const geoName: string = d.properties.name;
+          const geoName = d.properties.name;
           const dataKey = nameMapping[geoName];
-          const hasData = dataKey && data.data[dataKey] !== null && data.data[dataKey] !== undefined;
-
-          if (!hasData) return '#ccc';
-          if (selectedCountry === dataKey) return '#ffeb3b'; // gelb bei Auswahl
-          return '#4caf50'; // grün wenn Daten vorhanden
+          const value = dataKey && data.data[dataKey]?.[selectedField];
+          return typeof value === 'number' ? colorScale(value) : '#ccc';
         })
         .attr('stroke', '#333')
         .attr('stroke-width', 0.5)
         .style('cursor', (d: any) => {
-          const geoName = d.properties.name;
-          const dataKey = nameMapping[geoName];
-          const hasData = dataKey && data.data[dataKey] !== null && data.data[dataKey] !== undefined;
-          return hasData ? 'pointer' : 'default';
+          const dataKey = nameMapping[d.properties.name];
+          const value = dataKey && data.data[dataKey]?.[selectedField];
+          return typeof value === 'number' ? 'pointer' : 'default';
         })
         .on('click', (event, d: any) => {
           event.stopPropagation();
@@ -179,8 +194,12 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
         setSelectedCountry(null);
         setPopup(null);
       });
-    });
-  }, [data, selectedCountry, dimensions]);
+    };
+
+    renderMap();
+  }, [data, selectedCountry, dimensions, selectedField]);
+
+  const fieldOptions = Object.keys(Object.values(data?.data ?? {}).find(Boolean) ?? {});
 
   return (
     <div
@@ -192,7 +211,56 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
         overflow: 'hidden',
       }}
     >
+      <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 20 }}>
+        <select
+          value={selectedField || ''}
+          onChange={(e) => setSelectedField(e.target.value)}
+        >
+          {fieldOptions.map((field) => (
+            <option key={field} value={field}>
+              {field}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <svg ref={svgRef} style={{ width: '100%', height: '100%', display: 'block' }} />
+
+      {selectedField && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 20,
+            left: 20,
+            width: 300,
+            height: 40,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
+            zIndex: 10,
+            fontSize: 12,
+            fontFamily: 'sans-serif',
+          }}
+        >
+          <div style={{ marginBottom: 4 }}>legend</div>
+          <div style={{ display: 'flex', height: 10 }}>
+            {Array.from({ length: 100 }, (_, i) => (
+              <div
+                key={i}
+                style={{
+                  flex: '1 1 1%',
+                  background: d3.interpolateYlGnBu(i / 100),
+                }}
+              />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      )}
 
       {popup && (
         <div
@@ -247,7 +315,6 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
             {(() => {
               const total = Object.values(popup.data).reduce((acc, val) => acc + val, 0);
               return Object.entries(popup.data).map(([key, value]) => {
-                const percent = total === 0 ? 0 : ((value / total) * 100).toFixed(2);
                 return (
                   <div
                     key={key}
@@ -259,7 +326,7 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
                     }}
                   >
                     <span>{key}</span>
-                    <span style={{ fontWeight: '600' }}>{percent}%</span>
+                    <span style={{ fontWeight: '600' }}>{value}</span>
                   </div>
                 );
               });
@@ -272,3 +339,4 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 };
 
 export default EuropeMap;
+

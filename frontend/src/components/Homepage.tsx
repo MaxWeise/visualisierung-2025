@@ -6,12 +6,13 @@
  * Author:       Oliver Gottwald
  *
  * Description:
- * Provides an introductory view of the application. Can be 
+ * Provides an introductory view of the application. Can be
  * used for general information, welcome messages, or summaries.
  * ==========================================================
  */
 
 import React from 'react';
+
 const HomePage = () => {
   return (
     <main
@@ -36,10 +37,10 @@ const HomePage = () => {
         }}
       >
         <img
-          src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/European_Social_Survey_logo.svg/2560px-European_Social_Survey_logo.svg.png"
+          src="/ESS_logo.png"
           alt="European Social Survey Logo"
           style={{
-            width: 120,
+            width: 240, // Logo width increased to be 4 times larger
             marginBottom: '1rem',
             filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.1))',
           }}
@@ -55,32 +56,6 @@ const HomePage = () => {
         >
           Explore European Social Insights
         </h1>
-        <nav>
-          <a
-            href="#about"
-            style={{
-              fontWeight: 600,
-              fontSize: '1rem',
-              color: '#0070f3',
-              textDecoration: 'none',
-              padding: '0.5rem 1rem',
-              border: '1px solid #0070f3',
-              borderRadius: '0.5rem',
-              transition: 'all 0.3s ease',
-              display: 'inline-block',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#0070f3';
-              e.currentTarget.style.color = '#fff';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#0070f3';
-            }}
-          >
-            Learn More
-          </a>
-        </nav>
       </header>
 
       <section
@@ -98,7 +73,7 @@ const HomePage = () => {
         <p style={{ marginBottom: '1.25rem' }}>
           Welcome to our interactive visualization platform, designed to bring clarity and insight into complex social and political data collected by the{' '}
           <strong>European Social Survey (ESS)</strong>. This project allows you to explore how various social factors — from political attitudes to well-being —
-          have evolved across European countries, especially in light of the COVID-19 pandemic.
+          have evolved across European countries, especially in light of the COVID-19 pandemic. The dataset used is from 2023.
         </p>
         <p style={{ marginBottom: '1.25rem' }}>
           By selecting specific questions and demographic filters, you can tailor the visualizations to your interests. Dive deep into country-level details,
