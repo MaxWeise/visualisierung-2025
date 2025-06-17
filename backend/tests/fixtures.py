@@ -67,3 +67,9 @@ def test_filter_object() -> Filter:
         profession=profession_filter,
         income=income_filter,
     )
+
+
+@pytest.fixture()
+def ess_11_dataset() -> pd.DataFrame:
+    """The complete ess11 dataset."""
+    return pd.read_csv("./data/ESS11.csv", skipinitialspace=True)

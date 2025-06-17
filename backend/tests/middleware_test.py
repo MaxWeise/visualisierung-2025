@@ -18,6 +18,7 @@ from tests.fixtures import (
     test_data_political_trust,
     happiness_test_data,
     corona_test_data,
+    ess_11_dataset,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
@@ -339,6 +340,26 @@ def test_get_happiness_by_country_age_filter(
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+
+
+def test_get_happiness_by_country_zero_division_error(
+    ess_11_dataset, test_filter_object
+):
+    """
+    Given the default ess11 dataset,
+    When setting the gender filter to only include diverse,
+    Then a zero division error should occur in the _min_max_scaler and it
+        should be handled to not crash the api.
+    """
+    gf = GenderFilter(male=False, female=False, diverse=True)
+    filter = test_filter_object
+    filter.gender = gf
+
+    actual = middleware.get_happiness_by_country(
+        ess_11_dataset, CountriesLongNames.BELGIUM, filter
+    )
+
+    assert actual
 
 
 def test_get_corona_virus_experience_by_country(corona_test_data) -> None:
