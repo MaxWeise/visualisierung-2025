@@ -2,13 +2,13 @@
 
 \subsection{Softwareentwurf}\label{sec:softwareentwurf}
 Die Anwendung ist in eine Frontend und ein Backend unterteilt. Das Frontend
-stellt eine GUI zu Verfügung, in welcher die Visualisierungsforment dargestellt
+stellt eine GUI zu Verfügung, in welcher die Visualisierungsformen dargestellt
 werden und über welche Nutzer:innen mit den Daten interagieren können.
 Abbildung~\ref{fig:verteilungssicht} zeigt die Verteilungssicht der Anwendung.
 Frontend und Backend werden als getrennte Systeme implementiert und in separaten
 Docker-Containern angeboten.
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[scale=0.5]{verteilungssicht.png}
     \caption{Ansicht der Komponenten der Visualisierungsanwendung.}
@@ -18,7 +18,7 @@ Docker-Containern angeboten.
 In Abbildung~\ref{fig:komponentensicht} ist die Komponentensicht des Backends
 dargestellt. Die Komponenten \verb|api| definiert die HTTP Schnittstelle und
 stellt die Endpunkte bereit, mit welcher die Daten aus dem Datensatz angefraget
-werden können. In der Komponente \verb|middleware| ist die Geschäftslogig 
+werden können. In der Komponente \verb|middleware| ist die Geschäftslogik 
 enthalten. Hier werden die Daten abgerufen und entsprechend des gesendeten
 HTTP-Requests gefiltert. Neben dem eigentlichen Datensatz sind weitere
 Datensätze in der abgelegt, welche als Lookup-Tabellen verwendet werden, um
@@ -26,10 +26,70 @@ beispielsweise den im ESS11 Datensatz aufgezählten Parteien eine politische
 Orientierung zuordnen zu können. Alle Lookup-Tabellen wurden eigens erstellt
 und sind keine Teilmengen des ESS Datensatzes.
 
-\begin{figure}
+\begin{figure}[H]
     \centering
     \includegraphics[scale=0.5]{komponentensicht.png}
     \caption{Ansicht der Komponenten der Visualisierungsanwendung.}
     \label{fig:komponentensicht}
 \end{figure}
+
+\subsection{Visualisierungstechniken und Interaktion}\label{sec:visualisierungstechniken}
+In Abbildung~\ref{fig:chorophlethenkarte} können die verschiedenen Daten innerhalb einer Chorophlenthenkarte, welche Europa darstellt, visualisiert werden. Mithilfe des Dropdown-Menüs über den Filtern kann das Hauptthema gewählt werden. Innerhalb der Ansicht der Chorophlenthenkarte können über ein weiteres Dropdown-Menü Unterthemen gewählt werden. Je nach gewählten Unterthema wird die Karte direkt angepasst auf den Durchschnittswert welche bei der Befragung im jeweiligen Land ermittelt wurde. Durch das Anklicken eines Landes öffnet sich ein Pop-Up-Fenster, welches die Zahlenwerte zu den jeweiligen Unterthemen wiedergibt. Für die Legende der Karte wurde eine Farbskala verwendet, welche die Daten von 0 bis 100\% einfärbt. Es wurde sich für Prozent entschieden, da hiermit sowohl die Daten von 0 bis 1, als auch die Werte von 0 bis 10 sich problemlos darstellen lassen, ohne eine Veränderung der Legende vornehmen zu müssen.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[scale=0.3]{chorophlethenkarte.png}
+    \caption{Visualisierung der Daten durch eine Chorophlethenkarte.}
+    \label{fig:chorophlethenkarte}
+\end{figure}
+
+Wie in Abbildung~\ref{fig:radardiagramm} und Abbildung~\ref{fig:radardia_über} zu sehen ist, können die Daten entweder pro Land in einem Radardiagramm angezeigt werden oder die Länder alle in einem Diagramm angezeigt werden. Zwischen den zwei Modi kann mithilfe des Knopfes im Bereich der Karte getauscht werden. Befindet man sich im Modus, in dem die Länder übereinander gelegt sind, können durch den +Add-Country-Knopf weitere Länder hinzugefügt werden. Mithilfe des erscheinenden Dropdown-Menüs können die gewünschten Länder ausgewählt und durch anklicken des Minus-Knopfs wieder entfernt werden. Wie auch schon bei der Chorophlenthenkarte kann auch bei dem Radardiagramm das Hauptthema durch das oben angezeigte Dropdown-Menü ausgewählt werden und, wenn vorhanden, Unterthemen gewählt werden.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[scale=0.3]{radardiagramm.png}
+    \caption{Visualisierung der Daten durch Radardiagramme.}
+    \label{fig:radardiagramm}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[scale=0.25]{radardia_über.png}
+    \caption{Visualisierung der Daten durch Radardiagramme.}
+    \label{fig:radardia_über}
+\end{figure}
+
+Abbildung~\ref{fig:stackedbalkendia} zeigt ein gestapeltes Balkendiagramm. Hier können, im Gegensatz zu den zwei anderen Visualisierungstechniken, nur die Hauptthemen angezeigt werden. Die Unterthemen werden dann von allen Ländern gleichzeitig in den Balken angezeigt. Durch das hovern über den Balken können die genauen Werte der einzelnen Balkenabschnitte angezeigt werden. 
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[scale=0.2]{stackedbalkendia.png}
+    \caption{Visualisierung der Daten durch ein gestapeltes Balkendiagramm.}
+    \label{fig:stackedbalkendia}
+\end{figure}
+
+Bei allen Komponenten der GUI, welche eine Visualisierung anzeigen, gibt es die Möglichkeit mithilfe des Information-Knopfs, sich Informationen zu den Daten anzeigen zu lassen. Hierbei wird ein Pop-Up-Fenster, wie in Abbildung~\ref{fig:information} angezeigt, aufgerufen. Dieses enthält Informationen, welche Frage zur Sammlung der Daten gestellt wurde und wie die Werte der Daten zu interpretieren sind. Die Informationen werden Abhängig des gewählten Hauptthemas angezeigt.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{information.png}
+    \caption{Mithilfe des Informationsknopfes können zu den jeweiligen aufgerufenen Daten Informationen angezeigt werden.}
+    \label{fig:information}
+\end{figure}
+
+Des weiteren enthalten alle Elemente die Möglichkeit zu Filtern. Hierbei kann nach Geschlecht, festgelegten Altersgruppen, Bildungsstand, Berufsstatus und Einkommen gefiltert werden. Der Filter wird durch den Knopf Apply Filter angewandt, nach dem der Nutzer die Hacken an den gewünschten Stellen entfernt oder wieder platziert hat. Wurde der Filter erfolgreich angewandt, bekommt der Nutzer gleich eine Rückmeldung, wie in Abbildung~\ref{fig:apply_filter} zu sehen, und die Daten werden automatisch angepasst.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{apply_filter.png}
+    \caption{Nach dem Auswählen der Filter kommt eine direkte Rückmeldung, ob das Filtern funktioniert hat.}
+    \label{fig:apply_filter}
+\end{figure}
+
+\subsection{Skalierbarkeit}\label{sec:skalierbarkeit}
+Zur Prüfung auf algorithmische und visuelle Skalierbarkeit wurde der verwendete Datensatz ESS11, welcher eine Länge von 40.157 Zeilen hat, an der Anzahl der Zeilen verdoppelt. Hierbei wurde für jede Vergrößerung die Veränderung des Landens der gesamten Daten getestet, sowie der Einsatz der Filter. Der Datensatz war am Ende um das 8 Fache vergrößert, besaß also eine Größe von 321.256 Zeilen. Für die Anzeige der Gesamtdaten wurde während des Testens mit den vergrößerten Datensätzen kaum ein unterschied bemerkt. Im Gegensatz dazu stehen die Filterfunktionen. Während es bei der zweifachen Vergrößerung kaum einen Unterschied gab, wurde bei der vierfachen Vergrößerung bereits eine deutliche Verzögerung spürbar und bei der achtfachen Vergrößerung gab es eine Verzögerung von ca. 3-4 Sekunden. 
+
+
+Die Tests zur algorithmischen und visuellen Skalierbarkeit zeigen, dass die Anzeige großer Datenmengen selbst bei einer achtfachen Vergrößerung des Datensatzes\\ (321.256 Zeilen) weitgehend performant bleibt. Allerdings nimmt die Reaktionsgeschwindigkeit der Filterfunktionen ab einer vierfachen Vergrößerung deutlich ab, mit einer spürbaren Verzögerung von etwa 3–4 Sekunden bei der achtfachen Datensatzgröße. Die Skalierbarkeit der Anzeige ist somit gegeben, während die Filterfunktionen nur bedingt skalieren.
+
 
