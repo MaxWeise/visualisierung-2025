@@ -410,7 +410,7 @@ function App() {
           jsonData = await fetchPoliticalClimateData();
           break;
         case 'parties':
-          jsonData = await fetchPartiesData();
+          jsonData = await fetchPartiesOrientationData();
           break;
         case 'corona':
           jsonData = await fetchCoronaData();
