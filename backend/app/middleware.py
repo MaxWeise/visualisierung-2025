@@ -4,12 +4,10 @@ Created: 10.05.2025
 @author: Max Weise
 """
 
-import pathlib
 import pandas as pd
 from pandas.core.frame import functools
 import logging
 
-from pandas.core.tools.datetimes import cast_from_unit_vectorized
 
 from app import custom_exceptions, data_model
 from app.parties import countries, parties, political_orientation
