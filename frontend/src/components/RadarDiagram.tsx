@@ -1,16 +1,4 @@
-/**
- * ==========================================================
- * RadarDiagram Component
- * ----------------------------------------------------------
- * Created on:   22.05.2025
- * Author:       Oliver Gottwald
- *
- * Description:
- * 
- * ==========================================================
- */
-
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   RadarChart,
   PolarGrid,
@@ -39,9 +27,10 @@ type Props = {
     'status-code': number;
     data: DataType;
   };
+  selectedOption: string;
 };
 
-const RadarDiagram: React.FC<Props> = ({ data }) => {
+const RadarDiagram: React.FC<Props> = ({ data, selectedOption }) => {
   const countries = Object.entries(data.data)
     .filter(([_, value]) => value !== null)
     .map(([key]) => key);
@@ -51,7 +40,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
     countries[1] || countries[0],
   ]);
 
-  const [compareMode, setCompareMode] = useState(false);
+  const [compareMode, setCompareMode] = useState(true);
   const [chartSize, setChartSize] = useState({ width: 600, height: 400 });
   const [isResizing, setIsResizing] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
@@ -71,6 +60,8 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
     '#8B0000', '#808000', '#B8860B', '#CD853F', '#D2B48C',
     '#F4A460', '#DAA520', '#BDB76B', '#F5F5DC', '#EEE8AA'
   ];
+
+  const valueDomain = selectedOption === 'politicalClimate' ? [0, 10] : [0, 1];
 
   const addCountry = () => {
     const nextCountry = countries.find(country => !selectedCountries.includes(country));
@@ -95,9 +86,8 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
     return Object.keys(firstCountryData).map((key) => {
       const entry: RadarDataEntry = { category: key };
       dataKeys.forEach(country => {
-        if (data.data[country]?.[key] !== undefined) {
-          entry[country] = data.data[country]?.[key] || 0;
-        }
+        const value = data.data[country]?.[key] ?? 0;
+        entry[country] = key === 'political climate' ? value * 10 : value;
       });
       return entry;
     });
@@ -108,7 +98,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
     if (!countryData) return [];
     return Object.entries(countryData).map(([key, value]) => ({
       category: key,
-      value: value,
+      value: key === 'political climate' ? value * 10 : value,
     }));
   };
 
@@ -129,7 +119,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
     }
   };
 
-  React.useEffect(() => {
+  useEffect(() => {
     window.addEventListener('mousemove', resize);
     window.addEventListener('mouseup', stopResizing);
     return () => {
@@ -156,7 +146,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
               <RadarChart data={getRadarData()} outerRadius="80%">
                 <PolarGrid gridType="polygon" stroke="#E5E7EB" />
                 <PolarAngleAxis dataKey="category" stroke="#6B7280" />
-                <PolarRadiusAxis angle={30} domain={[0, 1]} stroke="#6B7280" />
+                <PolarRadiusAxis angle={30} domain={valueDomain} stroke="#6B7280" type="number" allowDataOverflow={true} />
                 {selectedCountries.map((country, index) => (
                   <Radar
                     key={country}
@@ -204,12 +194,14 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                     </option>
                   ))}
                 </select>
-                <button
-                  onClick={() => removeCountry(country)}
-                  className="p-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition"
-                >
-                  -
-                </button>
+                {selectedCountries.length > 2 && (
+                  <button
+                    onClick={() => removeCountry(country)}
+                    className="p-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition"
+                  >
+                    -
+                  </button>
+                )}
               </div>
             ))}
             <button
@@ -228,7 +220,7 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                 <RadarChart data={singleRadarData(country)} outerRadius="80%">
                   <PolarGrid gridType="polygon" stroke="#E5E7EB" />
                   <PolarAngleAxis dataKey="category" stroke="#6B7280" />
-                  <PolarRadiusAxis angle={30} domain={[0, 1]} stroke="#6B7280" />
+                  <PolarRadiusAxis angle={30} domain={valueDomain} stroke="#6B7280" type="number" allowDataOverflow={true} />
                   <Radar
                     name={country}
                     dataKey="value"
@@ -257,12 +249,14 @@ const RadarDiagram: React.FC<Props> = ({ data }) => {
                     </option>
                   ))}
                 </select>
-                <button
-                  onClick={() => removeCountry(country)}
-                  className="p-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition"
-                >
-                  -
-                </button>
+                {selectedCountries.length > 2 && (
+                  <button
+                    onClick={() => removeCountry(country)}
+                    className="p-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600 transition"
+                  >
+                    -
+                  </button>
+                )}
               </div>
             </div>
           ))}
