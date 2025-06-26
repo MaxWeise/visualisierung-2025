@@ -316,13 +316,17 @@ def get_happiness_by_country(
     general_happiness = _calculate_happiness_metrics(
         country_rows, "happy", [77, 88, 99]
     )
-    subjective_health = _calculate_happiness_metrics(country_rows, "health", [7, 8, 9])
+    # 0 is bad, 1 is good
+    subjective_health = round(
+        1 - _calculate_happiness_metrics(country_rows, "health", [7, 8, 9]), 2
+    )
     social_meetings = _calculate_happiness_metrics(
         country_rows, "sclmeet", [77, 88, 99]
     )
     social_activities = _calculate_happiness_metrics(country_rows, "sclact", [7, 8, 9])
-    safe_alone_in_dark = _calculate_happiness_metrics(
-        country_rows, "aesfdrk", [7, 8, 9]
+    # 0 is bad, 1 is good
+    safe_alone_in_dark = round(
+        1 - _calculate_happiness_metrics(country_rows, "aesfdrk", [7, 8, 9]), 2
     )
     return {
         country.value: {

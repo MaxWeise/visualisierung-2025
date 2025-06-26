@@ -280,7 +280,7 @@ def test_get_happiness_data_by_country(happiness_test_data) -> None:
         "subjective-health": 0.5,
         "social-meetings": 0.4,
         "social-activities": 0.5,
-        "feeling-safe-alone-in-dark": 0.43,
+        "feeling-safe-alone-in-dark": 0.57,
     }
 
     actual_austria = actual.get("austria", None)
@@ -332,10 +332,10 @@ def test_get_happiness_by_country_age_filter(
 
     expected = {
         "general-happiness": 0.50,
-        "subjective-health": 0.39,
+        "subjective-health": 0.61,
         "social-meetings": 0.50,
         "social-activities": 0.39,
-        "feeling-safe-alone-in-dark": 0.43,
+        "feeling-safe-alone-in-dark": 0.57,
     }
     actual_austria = actual.get("austria", None)
     assert actual_austria
