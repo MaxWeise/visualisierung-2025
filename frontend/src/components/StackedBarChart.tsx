@@ -41,25 +41,35 @@ type Props = {
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
 const StackedBarChart: React.FC<Props> = ({ data, selectedOption }) => {
-  // Filter out null countries and prepare data with capitalized names
+  // Liste der Länder, die ausgeschlossen werden sollen
+  const excludeCountries = ['germany_2', 'lithuania_2', 'lithuania_3'];
+
+  // Alle Länder, außer die explizit ausgeschlossenen
   const chartData = Object.entries(data.data)
-    .filter(([_, value]) => value !== null)
-    .map(([country, value]) => ({
-      country: capitalize(country),
-      ...(value as CountryData),
-    }));
+    .filter(
+      ([country, value]) =>
+        value !== null && !excludeCountries.includes(country)
+    )
+    .map(([country, value]) => {
+      let displayName = country;
+      if (country === 'germany_1') displayName = 'Germany';
+      else if (country === 'lithuania_1') displayName = 'Lithuania';
+      else displayName = capitalize(country); // Optional: alle anderen Länder kapitalisieren
 
-  // Collect all keys for bars (assumes all countries have the same keys)
-  const keys = chartData.length > 0 ? Object.keys(chartData[0]).filter(k => k !== 'country') : [];
+      return {
+        country: displayName,
+        ...(value as CountryData),
+      };
+    });
 
-  // Pastel colors for bars
-  const colors = [
-    '#a3cef1',
-    '#f7a072',
-    '#8bcfb2',
-    '#f2d388',
-    '#cbb3bf',
-  ];
+  // Alle Keys außer "country"
+  const keys =
+    chartData.length > 0
+      ? Object.keys(chartData[0]).filter((k) => k !== 'country')
+      : [];
+
+  // Farben für Balken
+  const colors = ['#a3cef1', '#f7a072', '#8bcfb2', '#f2d388', '#cbb3bf'];
 
   return (
     <>
@@ -88,7 +98,10 @@ const StackedBarChart: React.FC<Props> = ({ data, selectedOption }) => {
           />
           <Tooltip
             cursor={{ fill: 'rgba(0,0,0,0.1)' }}
-            contentStyle={{ borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}
+            contentStyle={{
+              borderRadius: 8,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+            }}
           />
 
           {keys.map((key, index) => (
@@ -105,7 +118,7 @@ const StackedBarChart: React.FC<Props> = ({ data, selectedOption }) => {
         </BarChart>
       </ResponsiveContainer>
 
-      {/* Legend below the chart */}
+      {/* Legend unten */}
       <div
         style={{
           display: 'flex',
