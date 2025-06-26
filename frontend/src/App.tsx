@@ -795,9 +795,9 @@ function App() {
 
         <main style={styles.mainContent}>
           {view === 'homepage' && <HomePage />}
-          {view === 'map' && <EuropeMap data={data} />}
-          {view === 'radar' && <RadarDiagram data={data} />}
-          {view === 'chart' && <StackedBarPage data={data} />}
+          {view === 'map' && <EuropeMap data={data} selectedOption={selectedOption} />}
+          {view === 'radar' && <RadarDiagram data={data} selectedOption={selectedOption} />}
+          {view === 'chart' && <StackedBarPage data={data} selectedOption={selectedOption} />}
         </main>
       </div>
     </>

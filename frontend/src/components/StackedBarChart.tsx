@@ -3,10 +3,10 @@
  * StackedBarChart Component
  * ----------------------------------------------------------
  * Created on:   22.05.2025
- * Author:       Oliver Gottwald
+ * Author:        Oliver Gottwald
  *
  * Description:
- * 
+ *
  * ==========================================================
  */
 
@@ -34,12 +34,13 @@ type Props = {
     'status-code': number;
     data: DataType;
   };
+  selectedOption: string;
 };
 
 // Helper to capitalize first letter
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-const StackedBarChart: React.FC<Props> = ({ data }) => {
+const StackedBarChart: React.FC<Props> = ({ data, selectedOption }) => {
   // Filter out null countries and prepare data with capitalized names
   const chartData = Object.entries(data.data)
     .filter(([_, value]) => value !== null)
