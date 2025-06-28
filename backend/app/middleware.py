@@ -65,14 +65,21 @@ def get_political_ideology_by_country(
         "center-right": 0,
         "right": 0,
     }
+    ideology_lut = political_orientation.available_parties[country]
     # TODO: Compute ideology
     for k, v in value_counts.items():
         # Lookup index to ideology
-
+        ideology = ideology_lut.get(k)
+        if not ideology:
+            logger.error("There seems to be no ideology value for %s", ideology)
+            continue
         # Get current value for ideology or default value
+        current_value = ret.get(ideology, 0)
 
         # Add new value and write it in the dict
-        ...
+        ret[ideology] = current_value + v
+
+    ret = {k: round(v, 2) for k, v in ret.items()}
 
     return {country.value: ret}
 
