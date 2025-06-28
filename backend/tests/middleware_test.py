@@ -19,6 +19,7 @@ from tests.fixtures import (
     happiness_test_data,
     corona_test_data,
     test_parties_ideologies,
+    ess_11_dataset,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
