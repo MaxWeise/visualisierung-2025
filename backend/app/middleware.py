@@ -44,8 +44,8 @@ def get_political_ideology_by_country(
         logger.warning("No country with election data: %s", country)
         return {country.value: None}
 
-    # if filter_object:
-    #     data_frame = _filter_data(data_frame, filter_object)
+    if filter_object:
+        data_frame = _filter_data(data_frame, filter_object)
 
     data_points: list[int] = list(data_frame[column_name.value])
     filtered = pd.DataFrame(filter(lambda x: x not in [66, 77, 88, 99], data_points))
@@ -53,6 +53,7 @@ def get_political_ideology_by_country(
     ser: pd.Series = filtered.value_counts()
     vc: dict[tuple[int], int] = ser.to_dict()
     N: int = sum([v for _, v in vc.items()])
+
     # cast key-tuple explicitly to int for simpler handling
     # Divide by new number of values
     value_counts: dict[int, float] = {int(k[0]): v / N for k, v in vc.items()}
@@ -66,17 +67,14 @@ def get_political_ideology_by_country(
         "right": 0,
     }
     ideology_lut = political_orientation.available_parties[country]
-    # TODO: Compute ideology
     for k, v in value_counts.items():
-        # Lookup index to ideology
         ideology = ideology_lut.get(k)
+
         if not ideology:
             logger.error("There seems to be no ideology value for %s", ideology)
             continue
-        # Get current value for ideology or default value
-        current_value = ret.get(ideology, 0)
 
-        # Add new value and write it in the dict
+        current_value = ret.get(ideology, 0)
         ret[ideology] = current_value + v
 
     ret = {k: round(v, 2) for k, v in ret.items()}

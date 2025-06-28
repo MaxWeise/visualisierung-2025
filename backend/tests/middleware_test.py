@@ -18,7 +18,6 @@ from tests.fixtures import (
     test_data_political_trust,
     happiness_test_data,
     corona_test_data,
-    ess_11_dataset,
     test_parties_ideologies,
 )
 
@@ -27,10 +26,8 @@ from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
 
 def test_get_party_information(test_parties_ideologies) -> None:
     """Test for the retrieval of party information."""
-    # TODO: Setup test data from file
     test_input = test_parties_ideologies
 
-    print(f"Length before filter: {len(test_input)}")
     actual = middleware.get_political_ideology_by_country(
         test_input, CountriesLongNames.AUSTRIA
     )
@@ -41,6 +38,44 @@ def test_get_party_information(test_parties_ideologies) -> None:
         "center": 0,
         "center-right": 0.23,
         "right": 0.27,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+    s = sum([v for _, v in actual_austria.items()])
+    assert s == 1  # assert that all values are included
+
+
+def test_get_party_information_with_age_filter(
+    test_parties_ideologies, test_filter_object
+) -> None:
+    """Test for the retrieval of party information."""
+    test_input = test_parties_ideologies
+    # Configure the filter object
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_political_ideology_by_country(
+        test_input, CountriesLongNames.AUSTRIA, filter
+    )
+
+    expected = {
+        "left": 0,
+        "center-left": 1.0,
+        "center": 0,
+        "center-right": 0,
+        "right": 0,
     }
 
     actual_austria = actual.get("austria", None)
