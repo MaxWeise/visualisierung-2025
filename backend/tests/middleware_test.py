@@ -19,44 +19,35 @@ from tests.fixtures import (
     happiness_test_data,
     corona_test_data,
     ess_11_dataset,
+    test_parties_ideologies,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
 
 
-def test_get_party_information() -> None:
+def test_get_party_information(test_parties_ideologies) -> None:
     """Test for the retrieval of party information."""
+    # TODO: Setup test data from file
+    test_input = test_parties_ideologies
 
-    test_input = {
-        CountriesLongNames.AUSTRIA.value: {
-            "SPÖ": 0.10,
-            "ÖVP": 0.10,
-            "FPÖ": 0.10,
-            "JETZT": 0.10,
-            "Grüne": 0.10,
-            "KPÖ": 0.10,
-            "NEOS": 0.07,
-            "Other": 0.07,
-            "no data": 0.27,
-        }
-    }
-
+    print(f"Length before filter: {len(test_input)}")
     actual = middleware.get_political_ideology_by_country(
         test_input, CountriesLongNames.AUSTRIA
     )
 
     expected = {
-        "left": 0.1,
-        "center-left": 0.3,
+        "left": 0,
+        "center-left": 0.5,
         "center": 0,
-        "center-right": 0.17,
-        "right": 0.1,
-        "no data": 0.27,
+        "center-right": 0.23,
+        "right": 0.27,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+    s = sum([v for _, v in actual_austria.items()])
+    assert s == 1  # assert that all values are included
 
 
 def test_get_political_orientation_by_country(test_parties) -> None:
