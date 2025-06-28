@@ -399,7 +399,7 @@ _united_kingdom = {
 }
 
 
-available_parties: dict[CountriesLongNames, dict[int, str]] = {
+available_parties = {
     CountriesLongNames.AUSTRIA: _austria,
     CountriesLongNames.BELGIUM: _belgium,
     CountriesLongNames.CROATIA: _croatia,
