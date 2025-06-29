@@ -33,78 +33,54 @@ def _filter_data(
 
 
 def get_political_ideology_by_country(
-    voted_countries: dict[str, dict[str, float]],
+    data_frame: pd.DataFrame,
     country: countries.CountriesLongNames,
-) -> dict[str, dict[str, float]] | None:
-    """
-    Aggregates vote percentages by political ideology for a given country.
+    filter_object: data_model.Filter | None = None,
+) -> dict[str, dict[str, float] | None]:
+    logger.info("Calling wiht %s", country)
+    try:
+        column_name = countries.VotedForColumnName.get_column_name(country)
+    except KeyError:
+        logger.warning("No country with election data: %s", country)
+        return {country.value: None}
 
-    For each party in the provided election results, this function maps its vote
-    percentage to a corresponding political orientation (left, center-left, center,
-    center-right, right, or no data) based on a predefined lookup table. The result
-    is a dictionary showing the total percentage of votes aligned with each ideology
-    for the specified country.
+    if filter_object:
+        data_frame = _filter_data(data_frame, filter_object)
 
-    Args:
-        voted_countries (dict[str, dict[str, float]]):
-            A dictionary mapping country names to party vote distributions. Each inner
-            dictionary maps party names to their corresponding vote percentages.
-        country (countries.CountriesLongNames):
-            The country for which the ideology breakdown should be computed.
+    data_points: list[int] = list(data_frame[column_name.value])
+    filtered = pd.DataFrame(filter(lambda x: x not in [66, 77, 88, 99], data_points))
 
-    Returns:
-        dict[str, dict[str, float]]:
-            A dictionary with the country name as the key, and a nested dictionary
-            mapping political orientations to their total vote percentages, rounded
-            to two decimal places.
+    ser: pd.Series = filtered.value_counts()
+    vc: dict[tuple[int], int] = ser.to_dict()
+    N: int = sum([v for _, v in vc.items()])
 
-    Raises:
-        KeyError: If there is no ideology mapping available for the specified country.
+    try:
+        # cast key-tuple explicitly to int for simpler handling
+        # Divide by new number of values
+        value_counts: dict[int, float] = {int(k[0]): v / N for k, v in vc.items()}
+    except ValueError as e:
+        logger.error("While parsing the keys of the dict, an error occured: %s", e)
+        return {country.value: None}
 
-    Notes:
-        - Only countries with non-null vote data are expected as input.
-        - Parties with missing or unmapped ideology data are grouped under "no data".
-    """
-    election_data = voted_countries[country]
-
-    # Reverse the lut
-    index_to_name_lut: dict[int, str] | None = parties.available_parties.get(country)
-    if not index_to_name_lut:
-        logger.warning(f"No value for {country}.")
-        return
-
-    name_to_index_lut = {v: k for k, v in index_to_name_lut.items()}
-
-    party_ideology_lookup_table = political_orientation.available_parties.get(country)
-    if not party_ideology_lookup_table:
-        raise KeyError(f"No value for {country}.")
-
+    # Init default dict
     ret: dict[str, float] = {
         "left": 0,
         "center-left": 0,
         "center": 0,
         "center-right": 0,
         "right": 0,
-        "no data": 0,
+        "N": N,
     }
-    for party, value in election_data.items():
-        # Get the index for a given party name
-        party_index = name_to_index_lut.get(party)
-        if not party_index:
-            orientation = "no data"
-        else:
-            orientation = party_ideology_lookup_table.get(party_index)
+    ideology_lut = political_orientation.available_parties[country]
+    for k, v in value_counts.items():
+        ideology = ideology_lut.get(k)
 
-            if not orientation:
-                logger.warning(
-                    "Got orientation = %s for patry_index = %s",
-                    orientation,
-                    party_index,
-                )
-                continue
+        if not ideology:
+            logger.error("There seems to be no ideology value for %s", ideology)
+            continue
 
-        new_value = ret.get(orientation, 0) + value
-        ret[orientation] = new_value
+        current_value = ret.get(ideology, 0)
+        ret[ideology] = current_value + v
 
     ret = {k: round(v, 2) for k, v in ret.items()}
 
@@ -316,13 +292,17 @@ def get_happiness_by_country(
     general_happiness = _calculate_happiness_metrics(
         country_rows, "happy", [77, 88, 99]
     )
-    subjective_health = _calculate_happiness_metrics(country_rows, "health", [7, 8, 9])
+    # 0 is bad, 1 is good
+    subjective_health = round(
+        1 - _calculate_happiness_metrics(country_rows, "health", [7, 8, 9]), 2
+    )
     social_meetings = _calculate_happiness_metrics(
         country_rows, "sclmeet", [77, 88, 99]
     )
     social_activities = _calculate_happiness_metrics(country_rows, "sclact", [7, 8, 9])
-    safe_alone_in_dark = _calculate_happiness_metrics(
-        country_rows, "aesfdrk", [7, 8, 9]
+    # 0 is bad, 1 is good
+    safe_alone_in_dark = round(
+        1 - _calculate_happiness_metrics(country_rows, "aesfdrk", [7, 8, 9]), 2
     )
     return {
         country.value: {

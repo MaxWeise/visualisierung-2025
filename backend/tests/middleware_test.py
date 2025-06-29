@@ -18,45 +18,74 @@ from tests.fixtures import (
     test_data_political_trust,
     happiness_test_data,
     corona_test_data,
+    test_parties_ideologies,
     ess_11_dataset,
 )
 
 from app.data_model import AgeFilter, Filter, GenderFilter, ProfessionFilter
 
 
-def test_get_party_information() -> None:
+def test_get_party_information(test_parties_ideologies) -> None:
     """Test for the retrieval of party information."""
-
-    test_input = {
-        CountriesLongNames.AUSTRIA.value: {
-            "SPÖ": 0.10,
-            "ÖVP": 0.10,
-            "FPÖ": 0.10,
-            "JETZT": 0.10,
-            "Grüne": 0.10,
-            "KPÖ": 0.10,
-            "NEOS": 0.07,
-            "Other": 0.07,
-            "no data": 0.27,
-        }
-    }
+    test_input = test_parties_ideologies
 
     actual = middleware.get_political_ideology_by_country(
         test_input, CountriesLongNames.AUSTRIA
     )
 
     expected = {
-        "left": 0.1,
-        "center-left": 0.3,
+        "left": 0,
+        "center-left": 0.5,
         "center": 0,
-        "center-right": 0.17,
-        "right": 0.1,
-        "no data": 0.27,
+        "center-right": 0.23,
+        "right": 0.27,
+        "N": 26,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
+    s = sum([v for k, v in actual_austria.items() if k != "N"])
+    assert s == 1  # assert that all values are included
+
+
+def test_get_party_information_with_age_filter(
+    test_parties_ideologies, test_filter_object
+) -> None:
+    """Test for the retrieval of party information."""
+    test_input = test_parties_ideologies
+    # Configure the filter object
+    af = AgeFilter(
+        age18_24=True,
+        age25_34=False,
+        age35_44=False,
+        age45_54=False,
+        age55_64=False,
+        age65_74=False,
+        age75_84=False,
+        age85=False,
+    )
+    filter = test_filter_object
+    filter.age = af
+
+    actual = middleware.get_political_ideology_by_country(
+        test_input, CountriesLongNames.AUSTRIA, filter
+    )
+
+    expected = {
+        "left": 0,
+        "center-left": 1.0,
+        "center": 0,
+        "center-right": 0,
+        "right": 0,
+        "N": 7,
+    }
+
+    actual_austria = actual.get("austria", None)
+    assert actual_austria
+    assert actual_austria == expected
+    s = sum([v for k, v in actual_austria.items() if k != "N"])
+    assert s == 1  # assert that all values are included
 
 
 def test_get_political_orientation_by_country(test_parties) -> None:
@@ -280,7 +309,7 @@ def test_get_happiness_data_by_country(happiness_test_data) -> None:
         "subjective-health": 0.5,
         "social-meetings": 0.4,
         "social-activities": 0.5,
-        "feeling-safe-alone-in-dark": 0.43,
+        "feeling-safe-alone-in-dark": 0.57,
     }
 
     actual_austria = actual.get("austria", None)
@@ -332,10 +361,10 @@ def test_get_happiness_by_country_age_filter(
 
     expected = {
         "general-happiness": 0.50,
-        "subjective-health": 0.39,
+        "subjective-health": 0.61,
         "social-meetings": 0.50,
         "social-activities": 0.39,
-        "feeling-safe-alone-in-dark": 0.43,
+        "feeling-safe-alone-in-dark": 0.57,
     }
     actual_austria = actual.get("austria", None)
     assert actual_austria

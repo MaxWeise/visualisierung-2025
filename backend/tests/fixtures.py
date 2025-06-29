@@ -12,6 +12,13 @@ from app.data_model import (
 
 
 @pytest.fixture
+def test_parties_ideologies() -> pd.DataFrame:
+    return pd.read_csv(
+        "./tests/test_assets/party_testdata_ideologies.csv", skipinitialspace=True
+    )
+
+
+@pytest.fixture
 def test_parties() -> pd.DataFrame:
     return pd.read_csv("./tests/test_assets/party_testdata.csv", skipinitialspace=True)
 
