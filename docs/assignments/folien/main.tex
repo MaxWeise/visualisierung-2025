@@ -1,0 +1,59 @@
+\documentclass{beamer}
+
+% === Generelle Pakete
+\usepackage{tabularx}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+
+\usepackage{graphicx}
+
+\usepackage{hyperref}
+
+\title{EIS - European Insight Software}
+\author[Gottwald, Huet, Weise]{Oliver Gottwald \and Cedric Huet \and Max Weise}
+\institute[HUC Viz 2025]{Hochschule Reutlingen - Fakultät für Informatik}
+\date{1. Juli 2025}
+
+% NOTE: Im Feedback wurde angemerkt, dass das tool ohne Kontext und konkrete Fragestellungen "im Raum" steht.
+% In der Präsentation kann darauf hingewiesen werden, dass wir Verbesserungen in der Richtung eingebaut haben
+% Diese sollten allerdings mit Beispielen belegt werden, sonst wirkt das gelogen.
+
+% NOTE: Das Inhaltsverzeichnis muss definitiv nochmal angepasst werden, wenn alles eingefügt ist.
+
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+\setbeamertemplate{caption}[numbered]
+
+\begin{document}
+
+\frame{\titlepage}
+\begin{frame}
+	\frametitle{Agenda}
+	\tableofcontents
+\end{frame}
+
+% Vorschläge von Prof. Kloos (keine strikten Vorgaben)
+
+% Motivation (2 Folien) 
+\input{kapitel/01_motivation.tex}
+
+% Verwandte Arbeiten (1 Folie)
+\input{kapitel/02_verwandte_arbeiten.tex}
+
+% Daten (2 Folien)
+
+% Daten auf Visuelles Design zuordnen (3 Folien)
+
+% Visuelle Datenanalyse mit Interaktion (3 Folien)
+
+% Fallstudie / Anwendungsbeispiel (3 Folien)
+
+% Implementation (3 Folien)
+\input{kapitel/08_implementation.tex}
+
+% Grenzen und Evaluation (2-3 Folien)
+\input{kapitel/09_fazit_und_ausblick.tex}
+
+
+\end{document}
