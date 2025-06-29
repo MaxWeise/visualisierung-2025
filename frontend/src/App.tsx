@@ -1,15 +1,3 @@
-/**
- * ==========================================================
- * App.tsx
- * ----------------------------------------------------------
- * Created on:   06.05.2025
- * Author:       Oliver Gottwald
- *
- * Description:
- * 
- * ==========================================================
- */
-
 import React, { useState, useEffect } from 'react';
 import Joyride from 'react-joyride';
 import EuropeMap from './components/EuropeMap';
@@ -23,23 +11,36 @@ import {
   fetchPartiesOrientationData,
   fetchCoronaData,
   postFilter,
+  fetchDatasets,
+  postDataset,
 } from './api';
 
 const styles = {
   overlay: {
     position: 'fixed' as const,
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     display: 'flex',
-    alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 50,
+    alignItems: 'center',
+    zIndex: 100,
+  },
+  loadingCircle: {
+    border: '5px solid #f3f3f3',
+    borderTop: '5px solid #5c6ac4',
+    borderRadius: '50%',
+    width: '50px',
+    height: '50px',
+    animation: 'spin 1s linear infinite',
   },
   popup: {
     backgroundColor: '#fff',
     padding: 24,
     borderRadius: 12,
-    boxShadow: '0 4px 20px rgba(0,0,0,0.2)',
+    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
     maxWidth: 320,
     textAlign: 'center' as const,
   },
@@ -86,7 +87,7 @@ const styles = {
     alignItems: 'center',
     paddingTop: 40,
     gap: 28,
-    boxShadow: '2px 0 10px rgba(0,0,0,0.07)',
+    boxShadow: '2px 0 10px rgba(0, 0, 0, 0.07)',
     borderTopRightRadius: 14,
     borderBottomRightRadius: 14,
   },
@@ -99,7 +100,7 @@ const styles = {
     cursor: 'pointer',
     backgroundColor: '#f3f4f6',
     color: '#555',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.05)',
+    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.05)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -109,7 +110,7 @@ const styles = {
   sidebarButtonActive: {
     backgroundColor: '#5c6ac4',
     color: '#fff',
-    boxShadow: '0 4px 15px rgba(92,106,196,0.6)',
+    boxShadow: '0 4px 15px rgba(92, 106, 196, 0.6)',
   },
   sidebarButtonDisabled: {
     cursor: 'not-allowed',
@@ -158,7 +159,7 @@ const styles = {
   },
   selectAnalysisFocus: {
     borderColor: '#5c6ac4',
-    boxShadow: '0 0 6px rgba(92,106,196,0.4)',
+    boxShadow: '0 0 6px rgba(92, 106, 196, 0.4)',
   },
   applyFilterButton: {
     marginTop: 28,
@@ -171,7 +172,7 @@ const styles = {
     fontWeight: 600,
     fontSize: 16,
     cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(92,106,196,0.5)',
+    boxShadow: '0 4px 12px rgba(92, 106, 196, 0.5)',
     transition: 'background-color 0.3s ease',
   },
   applyFilterButtonHover: {
@@ -187,7 +188,7 @@ const styles = {
     fontWeight: 600,
     fontSize: 16,
     cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(92,106,196,0.5)',
+    boxShadow: '0 4px 12px rgba(92, 106, 196, 0.5)',
     transition: 'background-color 0.3s ease',
     marginBottom: 24,
   },
@@ -225,7 +226,7 @@ const styles = {
     borderRight: '1px solid #e5e7eb',
     overflowY: 'auto' as const,
     zIndex: 100,
-    boxShadow: '2px 0 10px rgba(0,0,0,0.1)',
+    boxShadow: '2px 0 10px rgba(0, 0, 0, 0.1)',
   },
   closeButton: {
     backgroundColor: '#dc2626',
@@ -279,6 +280,8 @@ const styles = {
 function App() {
   const [view, setView] = useState<'homepage' | 'map' | 'radar' | 'chart'>('homepage');
   const [selectedOption, setSelectedOption] = useState('');
+  const [selectedDataset, setSelectedDataset] = useState('');
+  const [availableDatasets, setAvailableDatasets] = useState<string[]>([]);
   const [gender, setGender] = useState({ male: true, female: true, diverse: true });
   const [age, setAge] = useState({
     age18_24: true,
@@ -311,6 +314,66 @@ function App() {
   const [filterError, setFilterError] = useState<string | null>(null);
   const [hoveredButton, setHoveredButton] = useState<string | null>(null);
   const [hoveredApplyButton, setHoveredApplyButton] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const loadDatasets = async () => {
+      try {
+        const datasets = await fetchDatasets();
+        const availableKeys = JSON.parse(datasets.data.available_keys.replace(/'/g, '"'));
+        setAvailableDatasets(availableKeys);
+        setSelectedDataset(datasets.data.current_key);
+      } catch (error) {
+        console.error('Error fetching datasets:', error);
+      }
+    };
+
+    loadDatasets();
+  }, []);
+
+  const fetchDataBasedOnOption = async () => {
+    try {
+      let jsonData;
+      switch (selectedOption) {
+        case 'happiness':
+          jsonData = await fetchHappinessData();
+          break;
+        case 'politicalClimate':
+          jsonData = await fetchPoliticalClimateData();
+          break;
+        case 'parties':
+          jsonData = await fetchPartiesOrientationData();
+          break;
+        case 'corona':
+          jsonData = await fetchCoronaData();
+          break;
+        default:
+          jsonData = null;
+      }
+      setData(jsonData);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      setData(null);
+    }
+  };
+
+  const handleDatasetChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newDataset = e.target.value;
+    setIsLoading(true);
+    try {
+      await postDataset(newDataset);
+      setSelectedDataset(newDataset);
+      setPostStatus('Dataset updated successfully!');
+      setTimeout(() => setPostStatus(null), 3000);
+      await fetchDataBasedOnOption(); // Fetch data after dataset change
+    } catch (error) {
+      console.error('Failed to update dataset:', error);
+      setPostStatus('Failed to update dataset.');
+      setTimeout(() => setPostStatus(null), 3000);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleChange = (setFn: any) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFn((prev: any) => ({
@@ -347,33 +410,7 @@ function App() {
       return;
     }
 
-    const fetchData = async () => {
-      try {
-        let jsonData;
-        switch (selectedOption) {
-          case 'happiness':
-            jsonData = await fetchHappinessData();
-            break;
-          case 'politicalClimate':
-            jsonData = await fetchPoliticalClimateData();
-            break;
-          case 'parties':
-            jsonData = await fetchPartiesOrientationData();
-            break;
-          case 'corona':
-            jsonData = await fetchCoronaData();
-            break;
-          default:
-            jsonData = null;
-        }
-        setData(jsonData);
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        setData(null);
-      }
-    };
-
-    fetchData();
+    fetchDataBasedOnOption();
   }, [selectedOption]);
 
   const handlePostFilter = async () => {
@@ -401,24 +438,7 @@ function App() {
       setPostStatus('Filter applied successfully!');
       setTimeout(() => setPostStatus(null), 3000);
 
-      let jsonData;
-      switch (selectedOption) {
-        case 'happiness':
-          jsonData = await fetchHappinessData();
-          break;
-        case 'politicalClimate':
-          jsonData = await fetchPoliticalClimateData();
-          break;
-        case 'parties':
-          jsonData = await fetchPartiesOrientationData();
-          break;
-        case 'corona':
-          jsonData = await fetchCoronaData();
-          break;
-        default:
-          jsonData = null;
-      }
-      setData(jsonData);
+      await fetchDataBasedOnOption();
     } catch (error) {
       console.error('Failed to post filter data', error);
       setPostStatus('Failed to apply filter.');
@@ -549,6 +569,21 @@ function App() {
 
   return (
     <>
+      {isLoading && (
+        <div style={styles.overlay}>
+          <div style={styles.loadingCircle}></div>
+        </div>
+      )}
+
+      <style>
+        {`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}
+      </style>
+
       <Joyride
         steps={tourSteps}
         run={runTour}
@@ -567,7 +602,7 @@ function App() {
               Would you like a tour of this site?
             </p>
             <button
-              style={{ ...styles.buttonPrimary }}
+              style={styles.buttonPrimary}
               onClick={handleStartTour}
               onMouseEnter={() => setHoveredButton('startTour')}
               onMouseLeave={() => setHoveredButton(null)}
@@ -575,7 +610,7 @@ function App() {
               Yes, please
             </button>
             <button
-              style={{ ...styles.buttonSecondary }}
+              style={styles.buttonSecondary}
               onClick={() => setShowPopup(false)}
               onMouseEnter={() => setHoveredButton('noThanks')}
               onMouseLeave={() => setHoveredButton(null)}
@@ -650,6 +685,22 @@ function App() {
         </aside>
 
         <aside style={styles.filtersContainer}>
+          <select
+            className="select-dataset"
+            value={selectedDataset}
+            onChange={handleDatasetChange}
+            style={styles.selectAnalysis}
+          >
+            <option value="" disabled>
+              Which dataset would you like to analyze?
+            </option>
+            {availableDatasets.map((dataset) => (
+              <option key={dataset} value={dataset}>
+                {dataset}
+              </option>
+            ))}
+          </select>
+
           <select
             className="select-analysis"
             value={selectedOption}

@@ -83,23 +83,33 @@ const RadarDiagram: React.FC<Props> = ({ data, selectedOption }) => {
     const firstCountryData = data.data[dataKeys[0]];
     if (!firstCountryData) return [];
 
-    return Object.keys(firstCountryData).map((key) => {
-      const entry: RadarDataEntry = { category: key };
-      dataKeys.forEach(country => {
-        const value = data.data[country]?.[key] ?? 0;
-        entry[country] = key === 'political climate' ? value * 10 : value;
+    return Object.keys(firstCountryData)
+      .filter(key => key !== 'N') // Filter out 'N' category
+      .map((key) => {
+        const entry: RadarDataEntry = { category: key };
+        dataKeys.forEach(country => {
+          const value = data.data[country]?.[key] ?? 0;
+          entry[country] = key === 'political climate' ? value * 10 : value;
+        });
+        return entry;
       });
-      return entry;
-    });
   };
 
   const singleRadarData = (country: string): RadarDataEntry[] => {
     const countryData = data.data[country];
     if (!countryData) return [];
-    return Object.entries(countryData).map(([key, value]) => ({
-      category: key,
-      value: key === 'political climate' ? value * 10 : value,
-    }));
+
+    return Object.entries(countryData)
+      .filter(([key]) => key !== 'N') // Filter out 'N' category
+      .map(([key, value]) => ({
+        category: key,
+        value: key === 'political climate' ? value * 10 : value,
+      }));
+  };
+
+  const getNValues = (country: string): number | null => {
+    const countryData = data.data[country];
+    return countryData ? countryData['N'] || null : null;
   };
 
   const startResizing = (e: React.MouseEvent) => {
@@ -258,6 +268,11 @@ const RadarDiagram: React.FC<Props> = ({ data, selectedOption }) => {
                   </button>
                 )}
               </div>
+              {selectedOption === 'parties' && (
+                <div className="mt-4 p-4 bg-gray-100 rounded-lg">
+                  <p>N: {getNValues(country)}</p>
+                </div>
+              )}
             </div>
           ))}
           <div className="flex items-center justify-center">

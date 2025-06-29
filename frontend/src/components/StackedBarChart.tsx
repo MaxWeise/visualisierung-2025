@@ -2,7 +2,7 @@
  * ==========================================================
  * StackedBarChart Component
  * ----------------------------------------------------------
- * Created on:   22.05.2025
+ * Created on:    22.05.2025
  * Author:        Oliver Gottwald
  *
  * Description:
@@ -56,9 +56,18 @@ const StackedBarChart: React.FC<Props> = ({ data, selectedOption }) => {
       else if (country === 'lithuania_1') displayName = 'Lithuania';
       else displayName = capitalize(country); // Optional: alle anderen Länder kapitalisieren
 
+      // Filter out 'N' category if selectedOption is 'parties'
+      const filteredValue = Object.entries(value || {}).reduce((acc, [key, val]) => {
+        if (selectedOption === 'parties' && key === 'N') {
+          return acc;
+        }
+        acc[key] = val;
+        return acc;
+      }, {} as CountryData);
+
       return {
         country: displayName,
-        ...(value as CountryData),
+        ...filteredValue,
       };
     });
 

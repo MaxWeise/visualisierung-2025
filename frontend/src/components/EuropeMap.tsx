@@ -166,16 +166,11 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
 
       svg.call(zoomBehavior as any);
 
-      const fieldValues = Object.values(data.data)
-        .filter(Boolean)
-        .map(d => d?.[selectedField] ?? 0)
-        .filter(val => typeof val === 'number');
-
       const colorScale = d3.scaleSequential(getColorScale())
         .domain(selectedOption === 'politicalClimate' ? [0, 10] : [0, 1]);
 
       g.selectAll('path')
-        .data(geojson.features)
+        .data((geojson as any).features)
         .enter()
         .append('path')
         .attr('d', path as any)
@@ -191,6 +186,16 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
           const dataKey = nameMapping[d.properties.name];
           const value = dataKey && data.data[dataKey]?.[selectedField];
           return typeof value === 'number' ? 'pointer' : 'default';
+        })
+        .on('mouseover', function (event, d: any) {
+          d3.select(this)
+            .attr('stroke', '#000')
+            .attr('stroke-width', 2);
+        })
+        .on('mouseout', function (event, d: any) {
+          d3.select(this)
+            .attr('stroke', '#333')
+            .attr('stroke-width', 0.5);
         })
         .on('click', (event, d: any) => {
           event.stopPropagation();
@@ -219,9 +224,7 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
   }, [data, selectedCountry, dimensions, selectedField, selectedOption]);
 
   const fieldOptions = Object.keys(Object.values(data?.data ?? {}).find(Boolean) ?? {});
-
   const isPoliticalClimate = selectedOption === 'politicalClimate';
-  const legendScale = isPoliticalClimate ? [0, 5, 10] : [0, 0.5, 1];
   const legendLabels = isPoliticalClimate ? ['0', '5', '10'] : ['0%', '50%', '100%'];
 
   return (
@@ -339,25 +342,20 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
             </button>
           </div>
           <div>
-            {(() => {
-              const total = Object.values(popup.data).reduce((acc, val) => acc + val, 0);
-              return Object.entries(popup.data).map(([key, value]) => {
-                return (
-                  <div
-                    key={key}
-                    style={{
-                      padding: '4px 0',
-                      borderBottom: '1px solid #eee',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span>{key}</span>
-                    <span style={{ fontWeight: '600' }}>{value}</span>
-                  </div>
-                );
-              });
-            })()}
+            {Object.entries(popup.data).map(([key, value]) => (
+              <div
+                key={key}
+                style={{
+                  padding: '4px 0',
+                  borderBottom: '1px solid #eee',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>{key}</span>
+                <span style={{ fontWeight: '600' }}>{value}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}

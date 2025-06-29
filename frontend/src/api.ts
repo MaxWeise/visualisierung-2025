@@ -14,6 +14,12 @@
 
 const API_BASE_URL = 'http://localhost:8000'; // API URL
 
+export async function fetchDatasets() {
+  const res = await fetch(`${API_BASE_URL}/data/datasets/`);
+  if (!res.ok) throw new Error('Failed to fetch data sets');
+  return res.json();
+}
+
 export async function fetchHappinessData() {
   const res = await fetch(`${API_BASE_URL}/data/happiness/`);
   if (!res.ok) throw new Error('Failed to fetch happiness data');
@@ -56,6 +62,25 @@ export async function postFilter(body: any) {
   if (!res.ok) {
     const errorText = await res.text();
     throw new Error(`POST /filter failed: ${res.status} ${errorText}`);
+  }
+
+  return res.json();
+}
+
+export async function postDataset(data_set: string) {
+  const url = new URL(`${API_BASE_URL}/data/datasets`);
+  url.searchParams.append('data_set', data_set);
+
+  const res = await fetch(url.toString(), {
+    method: 'POST',
+    headers: {
+      'Accept': 'application/json',
+    },
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(`POST /data/datasets failed: ${res.status} ${errorText}`);
   }
 
   return res.json();
