@@ -1,104 +1,337 @@
+/**
+ * ==========================================================
+ * EuropeMap Component
+ * ----------------------------------------------------------
+ * Created on:   22.05.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ *
+ * ==========================================================
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
-import { geoMercator, geoPath } from 'd3-geo';
 
-const EuropeMap: React.FC = () => {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
-  const [countryData, setCountryData] = useState<any>(null);
-  const [popupPosition, setPopupPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+type CountryData = {
+  [key: string]: number;
+};
 
-  // Beispielhafte Daten für Länder
-  const countryInfo: Record<string, { population: string; gdp: string }> = {
-    Germany: { population: '83 Mio.', gdp: '4,5 Bio. USD' },
-    France: { population: '67 Mio.', gdp: '3,1 Bio. USD' },
-    Italy: { population: '60 Mio.', gdp: '2,1 Bio. USD' },
-    Spain: { population: '47 Mio.', gdp: '1,4 Bio. USD' },
-    Poland: { population: '38 Mio.', gdp: '860 Mrd. USD' },
-    // weitere Länder kannst du hier hinzufügen
+type DataType = {
+  [country: string]: CountryData | null;
+};
+
+type Props = {
+  data: {
+    'status-code': number;
+    data: DataType;
   };
+};
+
+type PopupData = {
+  country: string;
+  data: CountryData;
+  x: number;
+  y: number;
+} | null;
+
+const nameMapping: Record<string, string> = {
+  'Germany': 'germany_1',
+  'Belgium': 'belgium',
+  'Netherlands': 'netherlands',
+  'Ireland': 'ireland',
+  'Poland': 'poland',
+  'Czechia': 'czechia',
+  'Austria': 'austria',
+  'Hungary': 'hungary',
+  'Slovakia': 'slovakia',
+  'Ukraine': 'ukraina',
+  'Belarus': 'belarus',
+  'Lithuania': 'lithuania_1',
+  'Latvia': 'latvia',
+  'Estonia': 'estonia',
+  'Finland': 'finland',
+  'Sweden': 'sweden',
+  'Norway': 'norway',
+  'United Kingdom': 'uk',
+  'Spain': 'spain',
+  'Portugal': 'portugal',
+  'Italy': 'italy',
+  'Albania': 'albania',
+  'North Macedonia': 'north_macedonia',
+  'Slovenia': 'slovenia',
+  'Switzerland': 'swiss',
+  'Denmark': 'denmark',
+  'Romania': 'romania',
+  'Bulgaria': 'bulgaria',
+  'Serbia': 'serbia',
+  'Bosnia and Herz.': 'bosnia',
+  'Croatia': 'croatia',
+  'Moldova': 'moldova',
+  'Greece': 'greece',
+  'France': 'france',
+  'Cyprus': 'cyprus',
+  'Georgia': 'georgia',
+  'Iceland': 'iceland',
+  'Israel': 'israel',
+  'Kosovo': 'kosovo',
+  'Luxembourg': 'luxembourg',
+  'Montenegro': 'montenegro',
+  'Turkey': 'turkey',
+};
+
+const EuropeMap: React.FC<Props> = ({ data }) => {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [popup, setPopup] = useState<PopupData>(null);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [selectedField, setSelectedField] = useState<string | null>(null);
 
   useEffect(() => {
-    d3.json('/europe.json').then((data: any) => {
-      if (!data) return;
+    const updateSize = () => {
+      if (containerRef.current) {
+        setDimensions({
+          width: containerRef.current.clientWidth,
+          height: containerRef.current.clientHeight,
+        });
+      }
+    };
+    updateSize();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
+  }, []);
 
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+  useEffect(() => {
+    if (!data || !data.data) return;
 
-      const svg = d3.select(svgRef.current)
+    // Setze den Standardwert auf das erste Element der fieldOptions
+    const fieldOptions = Object.keys(Object.values(data.data).find(Boolean) ?? {});
+    if (fieldOptions.length > 0) {
+      setSelectedField(fieldOptions[0]);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (!dimensions.width || !dimensions.height || !selectedField) return;
+
+    const renderMap = async () => {
+      const geojson = await d3.json('/europe.json');
+      if (!geojson) return;
+
+      const { width, height } = dimensions;
+      const svg = d3.select(svgRef.current);
+      svg.selectAll('*').remove();
+
+      svg
         .attr('width', width)
-        .attr('height', height);
+        .attr('height', height)
+        .style('border', '1px solid black')
+        .style('background', '#f0f0f0');
 
-      svg.selectAll('*').remove(); // alte Elemente entfernen
+      const projection = d3.geoMercator()
+        .center([20, 52])
+        .scale(Math.min(width, height) * 0.9)
+        .translate([width / 2, height / 2]);
 
+      const path = d3.geoPath().projection(projection);
       const g = svg.append('g');
 
-      const projection = geoMercator().fitSize([width, height], data);
-      const pathGenerator = geoPath().projection(projection);
-
-      g.selectAll('path')
-        .data(data.features)
-        .join('path')
-        .attr('d', pathGenerator)
-        .attr('fill', '#69b3a2')
-        .attr('stroke', '#333')
-        .on('click', (event, d) => {
-          const countryName = d.properties.name;
-          setSelectedCountry(countryName);
-          setCountryData(countryInfo[countryName] || { population: 'N/A', gdp: 'N/A' });
-
-          // Bildschirmkoordinaten berechnen
-          const [x, y] = pathGenerator.centroid(d);
-          const svgRect = svgRef.current?.getBoundingClientRect();
-          if (svgRect) {
-            setPopupPosition({
-              x: svgRect.left + x,
-              y: svgRect.top + y - 40
-            });
-          }
-
-          // Farben aktualisieren
-          g.selectAll('path')
-            .transition()
-            .duration(300)
-            .attr('fill', (data: any) =>
-              data.properties.name === countryName ? '#ffcc00' : '#69b3a2'
-            );
-        });
-
-      // Zoom aktivieren
-      const zoom = d3.zoom<SVGSVGElement, unknown>()
+      const zoomBehavior = d3.zoom<SVGSVGElement, unknown>()
         .scaleExtent([1, 8])
         .on('zoom', (event) => {
           g.attr('transform', event.transform);
         });
 
-      svg.call(zoom);
-    });
-  }, []);
+      svg.call(zoomBehavior as any);
+
+      const fieldValues = Object.values(data.data)
+        .filter(Boolean)
+        .map(d => d?.[selectedField] ?? 0)
+        .filter(val => typeof val === 'number');
+
+      const min = d3.min(fieldValues) ?? 0;
+      const max = d3.max(fieldValues) ?? 1;
+
+      const colorScale = d3.scaleSequential(d3.interpolateYlGnBu).domain([min, max]);
+
+      g.selectAll('path')
+        .data(geojson.features)
+        .enter()
+        .append('path')
+        .attr('d', path as any)
+        .attr('fill', (d: any) => {
+          const geoName = d.properties.name;
+          const dataKey = nameMapping[geoName];
+          const value = dataKey && data.data[dataKey]?.[selectedField];
+          return typeof value === 'number' ? colorScale(value) : '#ccc';
+        })
+        .attr('stroke', '#333')
+        .attr('stroke-width', 0.5)
+        .style('cursor', (d: any) => {
+          const dataKey = nameMapping[d.properties.name];
+          const value = dataKey && data.data[dataKey]?.[selectedField];
+          return typeof value === 'number' ? 'pointer' : 'default';
+        })
+        .on('click', (event, d: any) => {
+          event.stopPropagation();
+          const geoName = d.properties.name;
+          const dataKey = nameMapping[geoName];
+          if (dataKey && data.data[dataKey]) {
+            const countryData = data.data[dataKey];
+            const [mouseX, mouseY] = d3.pointer(event, svg.node());
+            setSelectedCountry(dataKey);
+            setPopup({
+              country: dataKey,
+              data: countryData,
+              x: mouseX,
+              y: mouseY,
+            });
+          }
+        });
+
+      svg.on('click', () => {
+        setSelectedCountry(null);
+        setPopup(null);
+      });
+    };
+
+    renderMap();
+  }, [data, selectedCountry, dimensions, selectedField]);
+
+  const fieldOptions = Object.keys(Object.values(data?.data ?? {}).find(Boolean) ?? {});
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden' }}>
-      <svg ref={svgRef} style={{ display: 'block' }}></svg>
+    <div
+      ref={containerRef}
+      style={{
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
+      <div style={{ position: 'absolute', top: 10, left: 10, zIndex: 20 }}>
+        <select
+          value={selectedField || ''}
+          onChange={(e) => setSelectedField(e.target.value)}
+        >
+          {fieldOptions.map((field) => (
+            <option key={field} value={field}>
+              {field}
+            </option>
+          ))}
+        </select>
+      </div>
 
-      {selectedCountry && countryData && (
+      <svg ref={svgRef} style={{ width: '100%', height: '100%', display: 'block' }} />
+
+      {selectedField && (
         <div
           style={{
             position: 'absolute',
-            top: `${popupPosition.y}px`,
-            left: `${popupPosition.x}px`,
-            background: '#fff',
-            padding: '10px',
-            border: '1px solid #ccc',
-            borderRadius: '5px',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+            bottom: 20,
+            left: 20,
+            width: 300,
+            height: 40,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'stretch',
             zIndex: 10,
-            pointerEvents: 'none'
+            fontSize: 12,
+            fontFamily: 'sans-serif',
           }}
         >
-          <h3 style={{ margin: 0 }}>{selectedCountry}</h3>
-          <p style={{ margin: '4px 0' }}>👥 {countryData.population}</p>
-          <p style={{ margin: '4px 0' }}>💰 {countryData.gdp}</p>
+          <div style={{ marginBottom: 4 }}>legend</div>
+          <div style={{ display: 'flex', height: 10 }}>
+            {Array.from({ length: 100 }, (_, i) => (
+              <div
+                key={i}
+                style={{
+                  flex: '1 1 1%',
+                  background: d3.interpolateYlGnBu(i / 100),
+                }}
+              />
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      )}
+
+      {popup && (
+        <div
+          style={{
+            position: 'absolute',
+            top: popup.y,
+            left: popup.x,
+            backgroundColor: '#fff',
+            borderRadius: 12,
+            border: '1px solid #ddd',
+            padding: '15px 20px',
+            maxWidth: 320,
+            maxHeight: 400,
+            overflowY: 'auto',
+            pointerEvents: 'auto',
+            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.15)',
+            transform: 'translate(15px, 15px)',
+            zIndex: 10,
+            fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+            fontSize: 14,
+            color: '#333',
+            userSelect: 'none',
+            transition: 'box-shadow 0.3s ease',
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLDivElement).style.boxShadow = '0 12px 30px rgba(0,0,0,0.25)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLDivElement).style.boxShadow = '0 8px 20px rgba(0,0,0,0.15)';
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <strong style={{ fontSize: 16, color: '#1976d2' }}>{popup.country}</strong>
+            <button
+              onClick={() => setPopup(null)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                fontSize: 18,
+                cursor: 'pointer',
+                color: '#888',
+                lineHeight: 1,
+                padding: 0,
+              }}
+              aria-label="Close popup"
+            >
+              &times;
+            </button>
+          </div>
+          <div>
+            {(() => {
+              const total = Object.values(popup.data).reduce((acc, val) => acc + val, 0);
+              return Object.entries(popup.data).map(([key, value]) => {
+                return (
+                  <div
+                    key={key}
+                    style={{
+                      padding: '4px 0',
+                      borderBottom: '1px solid #eee',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <span>{key}</span>
+                    <span style={{ fontWeight: '600' }}>{value}</span>
+                  </div>
+                );
+              });
+            })()}
+          </div>
         </div>
       )}
     </div>
@@ -106,3 +339,4 @@ const EuropeMap: React.FC = () => {
 };
 
 export default EuropeMap;
+

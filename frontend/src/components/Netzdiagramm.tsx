@@ -1,4 +1,16 @@
-// src/components/NetworkDiagram.tsx
+/**
+ * ==========================================================
+ * Network Diagram Component
+ * ----------------------------------------------------------
+ * Created on:   01.06.2025
+ * Author:       Oliver Gottwald
+ *
+ * Description:
+ * Renders a network diagram (graph structure) to visualize
+ * relationships or connections between entities. Useful for
+ * correlation or cluster analysis.
+ * ==========================================================
+ */
 import React from 'react';
 
 const NetworkDiagram: React.FC = () => {
