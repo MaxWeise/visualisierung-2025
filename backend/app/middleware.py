@@ -54,9 +54,13 @@ def get_political_ideology_by_country(
     vc: dict[tuple[int], int] = ser.to_dict()
     N: int = sum([v for _, v in vc.items()])
 
-    # cast key-tuple explicitly to int for simpler handling
-    # Divide by new number of values
-    value_counts: dict[int, float] = {int(k[0]): v / N for k, v in vc.items()}
+    try:
+        # cast key-tuple explicitly to int for simpler handling
+        # Divide by new number of values
+        value_counts: dict[int, float] = {int(k[0]): v / N for k, v in vc.items()}
+    except ValueError as e:
+        logger.error("While parsing the keys of the dict, an error occured: %s", e)
+        return {country.value: None}
 
     # Init default dict
     ret: dict[str, float] = {
@@ -65,6 +69,7 @@ def get_political_ideology_by_country(
         "center": 0,
         "center-right": 0,
         "right": 0,
+        "N": N,
     }
     ideology_lut = political_orientation.available_parties[country]
     for k, v in value_counts.items():

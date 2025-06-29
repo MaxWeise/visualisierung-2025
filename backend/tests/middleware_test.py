@@ -39,12 +39,13 @@ def test_get_party_information(test_parties_ideologies) -> None:
         "center": 0,
         "center-right": 0.23,
         "right": 0.27,
+        "N": 26,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
-    s = sum([v for _, v in actual_austria.items()])
+    s = sum([v for k, v in actual_austria.items() if k != "N"])
     assert s == 1  # assert that all values are included
 
 
@@ -77,12 +78,13 @@ def test_get_party_information_with_age_filter(
         "center": 0,
         "center-right": 0,
         "right": 0,
+        "N": 7,
     }
 
     actual_austria = actual.get("austria", None)
     assert actual_austria
     assert actual_austria == expected
-    s = sum([v for _, v in actual_austria.items()])
+    s = sum([v for k, v in actual_austria.items() if k != "N"])
     assert s == 1  # assert that all values are included
 
 
