@@ -365,7 +365,7 @@ function App() {
       setSelectedDataset(newDataset);
       setPostStatus('Dataset updated successfully!');
       setTimeout(() => setPostStatus(null), 3000);
-      await fetchDataBasedOnOption(); // Fetch data after dataset change
+      await fetchDataBasedOnOption();
     } catch (error) {
       console.error('Failed to update dataset:', error);
       setPostStatus('Failed to update dataset.');
@@ -490,6 +490,10 @@ function App() {
     {
       target: '.info-button',
       content: 'Click here to get more information about the selected analysis.',
+    },
+    {
+      target: '.select-dataset',
+      content: 'Here you can choose the dataset you want to analyze.',
     },
     {
       target: '.apply-filter-button',
