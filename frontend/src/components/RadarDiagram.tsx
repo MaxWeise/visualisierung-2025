@@ -41,7 +41,7 @@ const RadarDiagram: React.FC<Props> = ({ data, selectedOption }) => {
   ]);
 
   const [compareMode, setCompareMode] = useState(true);
-  const [chartSize, setChartSize] = useState({ width: 600, height: 400 });
+  const [chartSize, setChartSize] = useState({ width: 1300, height: 1100 });
   const [isResizing, setIsResizing] = useState(false);
   const chartRef = useRef<HTMLDivElement>(null);
 

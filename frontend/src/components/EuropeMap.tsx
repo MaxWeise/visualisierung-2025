@@ -1,15 +1,3 @@
-/**
- * ==========================================================
- * EuropeMap Component
- * ----------------------------------------------------------
- * Created on:   22.05.2025
- * Author:        Oliver Gottwald
- *
- * Description:
- *
- * ==========================================================
- */
-
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
@@ -82,8 +70,8 @@ const nameMapping: Record<string, string> = {
 };
 
 const customInterpolateGreens = (t: number) => {
-  const color1 = d3.rgb(0, 0, 0); // Schwarz
-  const color2 = d3.rgb(144, 238, 144); // Hellgrün
+  const color1 = d3.rgb(0, 0, 0);
+  const color2 = d3.rgb(144, 238, 144);
   return d3.interpolate(color1, color2)(t);
 };
 
@@ -109,14 +97,19 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
     return () => window.removeEventListener('resize', updateSize);
   }, []);
 
+  // ✅ Nur Feld setzen, wenn vorher keines gesetzt ist ODER altes Feld ungültig ist
   useEffect(() => {
     if (!data || !data.data) return;
 
-    const fieldOptions = Object.keys(Object.values(data.data).find(Boolean) ?? {});
-    if (fieldOptions.length > 0) {
+    const countryWithData = Object.values(data.data).find(Boolean);
+    if (!countryWithData) return;
+
+    const fieldOptions = Object.keys(countryWithData);
+
+    if (!selectedField || !fieldOptions.includes(selectedField)) {
       setSelectedField(fieldOptions[0]);
     }
-  }, [data]);
+  }, [selectedOption, data]);
 
   const getColorScale = () => {
     switch (selectedOption) {
@@ -134,7 +127,7 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
   };
 
   useEffect(() => {
-    if (!dimensions.width || !dimensions.height || !selectedField) return;
+    if (!dimensions.width || !dimensions.height || !selectedField || !data || !data.data) return;
 
     const renderMap = async () => {
       const geojson = await d3.json('/europe.json');
@@ -143,12 +136,6 @@ const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
       const { width, height } = dimensions;
       const svg = d3.select(svgRef.current);
       svg.selectAll('*').remove();
-
-      svg
-        .attr('width', width)
-        .attr('height', height)
-        .style('border', '1px solid black')
-        .style('background', '#f0f0f0');
 
       const projection = d3.geoMercator()
         .center([20, 52])
