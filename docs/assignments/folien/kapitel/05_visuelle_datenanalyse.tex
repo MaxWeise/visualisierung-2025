@@ -1,0 +1,56 @@
+\section{Visuelle Datenanalyse mit Interaktion}
+\begin{frame}
+	\frametitle{Interaktive Features}
+	\begin{columns}
+		\column{0.4\textwidth}
+		\textbf{Umgesetzte Features}
+		\begin{itemize}
+			\item Select (Auswählen)
+			\item Explore (Erkunden)
+			\item Encode (Kodieren)
+			\item Abstract/Elaborate (Abstrahieren/Erweitern)
+			\item Filter (Filtern)
+			\item Glossing (Hervorheben beim Hovern)
+		\end{itemize}
+
+		\column{0.6\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=\columnwidth]{../img/chorophlethenkarte.png}
+		\end{figure}
+	\end{columns}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Datenhandling}
+	\begin{columns}[t]
+		\column{0.5\textwidth}
+		\textbf{Interaktion mit Diagrammen}
+		\begin{itemize}
+			\item nicht problematisch
+			\item Clientseitige Interaktionen
+			\item Daten müssen nicht regelmäßig neu angefordert werden
+			\item $\Rightarrow$ Es fallen keine zusätzliche Ladezeiten an
+		\end{itemize}
+
+		\column{0.5\textwidth}
+		\textbf{Interaktion mit Filtern}
+		\begin{itemize}
+			\item Bei größeren Datensätzen problematisch
+			\item Daten werden beim Abholen neu berechnet
+			\item IO Operationen und Anwendung von Filter benötigt Rechenzeit
+			\item $\Rightarrow$ Abhilfe durch robustere Implementierung und Verwendung anderer Sprachen / Frameworks
+		\end{itemize}
+
+	\end{columns}
+
+\end{frame}
+
+\begin{frame}
+	\frametitle{Bedienbarkeit und Benutzerfreundlichkeit}
+	\textbf{Tour Funktion}
+	\begin{itemize}
+		\item Einführung für neue Benutzer: Die implementierte Tour führt neue Benutzer durch das Tool und erklärt die verschiedenen Funktionen und Möglichkeiten. Dies ist besonders nützlich für Benutzer, die mit der Anwendung nicht vertraut sind.
+		\item Benutzerfreundlichkeit: Eine gut gestaltete Tour kann die Benutzerfreundlichkeit verbessern, indem sie den Benutzern hilft, die Anwendung schneller zu verstehen und effektiv zu nutzen
+	\end{itemize}
+\end{frame}
