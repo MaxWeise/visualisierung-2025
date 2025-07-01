@@ -52,6 +52,8 @@ FILTER_FILE = pathlib.Path("./data/json_filter")
 # NOTE: Add new datafiles here
 FILES = [
     pathlib.Path("./data/ESS11.csv"),
+    pathlib.Path("./data/ESS10.csv"),
+    pathlib.Path("./data/ESS9.csv")
 ]
 DATA_MANAGER = data_manager.DataManager(FILES)
 

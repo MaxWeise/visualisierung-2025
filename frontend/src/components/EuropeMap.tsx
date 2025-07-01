@@ -1,15 +1,3 @@
-/**
- * ==========================================================
- * EuropeMap Component
- * ----------------------------------------------------------
- * Created on:   22.05.2025
- * Author:       Oliver Gottwald
- *
- * Description:
- *
- * ==========================================================
- */
-
 import React, { useEffect, useRef, useState } from 'react';
 import * as d3 from 'd3';
 
@@ -26,6 +14,7 @@ type Props = {
     'status-code': number;
     data: DataType;
   };
+  selectedOption: string;
 };
 
 type PopupData = {
@@ -80,7 +69,13 @@ const nameMapping: Record<string, string> = {
   'Turkey': 'turkey',
 };
 
-const EuropeMap: React.FC<Props> = ({ data }) => {
+const customInterpolateGreens = (t: number) => {
+  const color1 = d3.rgb(0, 0, 0);
+  const color2 = d3.rgb(144, 238, 144);
+  return d3.interpolate(color1, color2)(t);
+};
+
+const EuropeMap: React.FC<Props> = ({ data, selectedOption }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
@@ -102,18 +97,37 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
     return () => window.removeEventListener('resize', updateSize);
   }, []);
 
+  // ✅ Nur Feld setzen, wenn vorher keines gesetzt ist ODER altes Feld ungültig ist
   useEffect(() => {
     if (!data || !data.data) return;
 
-    // Setze den Standardwert auf das erste Element der fieldOptions
-    const fieldOptions = Object.keys(Object.values(data.data).find(Boolean) ?? {});
-    if (fieldOptions.length > 0) {
+    const countryWithData = Object.values(data.data).find(Boolean);
+    if (!countryWithData) return;
+
+    const fieldOptions = Object.keys(countryWithData);
+
+    if (!selectedField || !fieldOptions.includes(selectedField)) {
       setSelectedField(fieldOptions[0]);
     }
-  }, [data]);
+  }, [selectedOption, data]);
+
+  const getColorScale = () => {
+    switch (selectedOption) {
+      case 'happiness':
+        return customInterpolateGreens;
+      case 'politicalClimate':
+        return d3.interpolateBlues;
+      case 'parties':
+        return d3.interpolateRdBu;
+      case 'corona':
+        return d3.interpolateReds;
+      default:
+        return d3.interpolateYlGnBu;
+    }
+  };
 
   useEffect(() => {
-    if (!dimensions.width || !dimensions.height || !selectedField) return;
+    if (!dimensions.width || !dimensions.height || !selectedField || !data || !data.data) return;
 
     const renderMap = async () => {
       const geojson = await d3.json('/europe.json');
@@ -122,12 +136,6 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
       const { width, height } = dimensions;
       const svg = d3.select(svgRef.current);
       svg.selectAll('*').remove();
-
-      svg
-        .attr('width', width)
-        .attr('height', height)
-        .style('border', '1px solid black')
-        .style('background', '#f0f0f0');
 
       const projection = d3.geoMercator()
         .center([20, 52])
@@ -145,18 +153,11 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 
       svg.call(zoomBehavior as any);
 
-      const fieldValues = Object.values(data.data)
-        .filter(Boolean)
-        .map(d => d?.[selectedField] ?? 0)
-        .filter(val => typeof val === 'number');
-
-      const min = d3.min(fieldValues) ?? 0;
-      const max = d3.max(fieldValues) ?? 1;
-
-      const colorScale = d3.scaleSequential(d3.interpolateYlGnBu).domain([min, max]);
+      const colorScale = d3.scaleSequential(getColorScale())
+        .domain(selectedOption === 'politicalClimate' ? [0, 10] : [0, 1]);
 
       g.selectAll('path')
-        .data(geojson.features)
+        .data((geojson as any).features)
         .enter()
         .append('path')
         .attr('d', path as any)
@@ -172,6 +173,16 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
           const dataKey = nameMapping[d.properties.name];
           const value = dataKey && data.data[dataKey]?.[selectedField];
           return typeof value === 'number' ? 'pointer' : 'default';
+        })
+        .on('mouseover', function (event, d: any) {
+          d3.select(this)
+            .attr('stroke', '#000')
+            .attr('stroke-width', 2);
+        })
+        .on('mouseout', function (event, d: any) {
+          d3.select(this)
+            .attr('stroke', '#333')
+            .attr('stroke-width', 0.5);
         })
         .on('click', (event, d: any) => {
           event.stopPropagation();
@@ -197,9 +208,11 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
     };
 
     renderMap();
-  }, [data, selectedCountry, dimensions, selectedField]);
+  }, [data, selectedCountry, dimensions, selectedField, selectedOption]);
 
   const fieldOptions = Object.keys(Object.values(data?.data ?? {}).find(Boolean) ?? {});
+  const isPoliticalClimate = selectedOption === 'politicalClimate';
+  const legendLabels = isPoliticalClimate ? ['0', '5', '10'] : ['0%', '50%', '100%'];
 
   return (
     <div
@@ -242,22 +255,26 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
             fontFamily: 'sans-serif',
           }}
         >
-          <div style={{ marginBottom: 4 }}>legend</div>
+          <div style={{ marginBottom: 4 }}>Legend</div>
           <div style={{ display: 'flex', height: 10 }}>
-            {Array.from({ length: 100 }, (_, i) => (
-              <div
-                key={i}
-                style={{
-                  flex: '1 1 1%',
-                  background: d3.interpolateYlGnBu(i / 100),
-                }}
-              />
-            ))}
+            {Array.from({ length: 100 }, (_, i) => {
+              const colorScale = getColorScale();
+              const color = selectedOption === 'happiness' ? customInterpolateGreens(i / 100) : colorScale(i / 100);
+              return (
+                <div
+                  key={i}
+                  style={{
+                    flex: '1 1 1%',
+                    background: color,
+                  }}
+                />
+              );
+            })}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 2 }}>
-            <span>0%</span>
-            <span>50%</span>
-            <span>100%</span>
+            {legendLabels.map((label, index) => (
+              <span key={index}>{label}</span>
+            ))}
           </div>
         </div>
       )}
@@ -312,25 +329,20 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
             </button>
           </div>
           <div>
-            {(() => {
-              const total = Object.values(popup.data).reduce((acc, val) => acc + val, 0);
-              return Object.entries(popup.data).map(([key, value]) => {
-                return (
-                  <div
-                    key={key}
-                    style={{
-                      padding: '4px 0',
-                      borderBottom: '1px solid #eee',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span>{key}</span>
-                    <span style={{ fontWeight: '600' }}>{value}</span>
-                  </div>
-                );
-              });
-            })()}
+            {Object.entries(popup.data).map(([key, value]) => (
+              <div
+                key={key}
+                style={{
+                  padding: '4px 0',
+                  borderBottom: '1px solid #eee',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>{key}</span>
+                <span style={{ fontWeight: '600' }}>{value}</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -339,4 +351,3 @@ const EuropeMap: React.FC<Props> = ({ data }) => {
 };
 
 export default EuropeMap;
-
