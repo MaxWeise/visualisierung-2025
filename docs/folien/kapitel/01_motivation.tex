@@ -1,0 +1,55 @@
+\section{Motivation}
+\begin{frame}
+	\frametitle{Motivation}
+	\begin{columns}[t]
+		\column{0.5\textwidth}
+		\begin{itemize}
+			\item ESS Datensatz sammelt Daten zu politischen, gesundheitlichen, sozialen Fragestellungen der europäischen Bevölkerung
+			\item Der Datensatz ist sehr groß (knapp 400 Variablen über 40 000 Zeilen)
+			\item Komplexe Zusammenhänge der Daten können über Visualisierungen dargestellt werden.
+		\end{itemize}
+		%
+		\column{0.5\textwidth}
+		\begin{itemize}
+			\item Filter ermöglichen Einblick in die Daten für verschieden Zielgruppen
+			\item Vergleich über mehrere Jahre ermöglicht Einblick in Entwicklung der Daten
+		\end{itemize}
+	\end{columns}
+
+\end{frame}
+
+\begin{frame}
+	\frametitle{Schwiergikeiten bei der Umsetzung}
+	\begin{itemize}
+		\item Sehr großer Datensatz $\Rightarrow$ welche Daten werden überhaupt gebraucht?
+		\item Abgrenzung zu ESS Visualisierungen
+		\item Performanz der Anwendung bei vielen Daten
+		      \begin{itemize}
+			      \item Filtern der Daten
+			      \item Transformieren der Daten
+			      \item $\Rightarrow$ algroithmisch anspruchsvoll
+		      \end{itemize}
+		\item Implementierung von Origamiplots (als neuer Diagrammtyp)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Lösungsansatz}
+	\begin{columns}[t]
+		\column{0.5\textwidth}
+		\textbf{Überblick über die Daten}
+		\begin{itemize}
+			\item Gesamtüberblick im europäischen Vergleich
+			\item Länderspezifische Darstellung
+			\item Ansicht zum Vergleich zweier oder mehrerer Länder
+		\end{itemize}
+		%
+		\column{0.5\textwidth}
+		\textbf{Visualisierungsformen}
+		\begin{itemize}
+			\item Choropletenkarte (Gesamtübersicht)
+			\item Balkendiagramme (Gesamtübersicht)
+			\item Origamidiagramme (Netzdiagramme, Vergleiche)
+		\end{itemize}
+	\end{columns}
+\end{frame}

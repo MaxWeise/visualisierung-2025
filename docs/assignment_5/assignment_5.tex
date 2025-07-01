@@ -1,0 +1,61 @@
+\section{Evaluation}\label{sec:implementierung}
+
+\subsection{Start}\label{sec:start}
+
+Der Start des Tools verlief reibungslos. Eine kurze, aber hilfreiche Einführung wurde in der README-Datei bereitgestellt. Voraussetzung für den Start ist eine vorhandene Docker-Installation. Nach dem Start wurde der benötigte Datensatz automatisch geladen, sodass direkt mit dem Testen der Funktionen begonnen werden konnte.
+
+Die Landingpage ist übersichtlich gestaltet und bietet alle relevanten Informationen darüber, welchen Zweck das Tool erfüllt und welche Funktionen zur Verfügung stehen. Insgesamt ist der Einstieg intuitiv und benutzerfreundlich gestaltet.
+
+\subsection{Visualisierungen und Interaktion}\label{sec:visualisierungen_und_interaktion}
+
+\paragraph{Worldmap}
+Die \textit{Worldmap} bietet eine gelungene visuelle Darstellung. Die Auswahlmöglichkeiten zur Filterung sind verständlich und leicht zu bedienen. Eine mögliche Verbesserung wäre, die Auswahloptionen an den Rand (rechts oder links) zu verschieben, um mehr Platz für die eigentliche Karte zu schaffen. \\ 
+
+Im Rahmen der Evaluation konnte ein sporadisch auftrentender Fehler beobachtet werden, der die Funktionalität des Animationsmodus beeinträchtigt. 
+Manchmal kommt es vor, dass beim Akitiveren der Animated - Funktion die Jahreszahlen nicht eingeblendet werden. Dies führt dazu das der Play-Button unbrauchbar wird. 
+Der Bug trat nicht deterministisch auf und ließ sich in der Validierung nicht zuverlässig reproduzieren, 
+er konnte jedoch mehrfach nach wiederholtem Auswählen der Filter und Umstellen der Modi (Animated \& Satic) festgestellt werden.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.30]{worldmap_validierung.png}
+    \caption{Fehlerhafte Anzeige der Jahreszahlen bei aktivierter Animation.}
+    \label{fig:worldmap_bug}
+\end{figure}
+
+\paragraph{Genre}
+Die Genre Distribution-Ansicht überzeugt grundsätzlich, allerdings wäre es hilfreicher, anstelle der Anzahl (Count) die Prozentwerte anzuzeigen. Die Heatmaps sind weniger intuitiv und schwer lesbar, insbesondere aufgrund der Farbwahl. Zwar erleichtert das Hover-Feature das Auslesen der Daten, dennoch wären eine kurze Beschreibung der Auswahloptionen sowie eine Erläuterung der dargestellten Daten wünschenswert.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{genre_validierung.png}
+    \caption{Fehlerhafte bzw. unsaubere Darstellung an der Stelle, an der Prozentwerte angezeigt werden könnten.}
+    \label{fig:genre_validierung}
+\end{figure}
+
+\paragraph{Trend over Time}
+Die \textit{Trend over Time}-Visualisierung überzeugt durch das gestapelte Flächendiagramm mit klarer Darstellung und sehr intuitiven Interaktionsmöglichkeiten. Besonders die Ausgabe von Prozentwerten ist hilfreich. Ein kleiner Nachteil ist, dass das erneute Starten der Animation nicht immer zuverlässig funktioniert.
+
+\paragraph{Similarities and Networks}
+Die Sektion \textit{Similarities and Networks} bietet nützliche Informationen zur Bedienung direkt in der Ansicht, was sehr positiv ist. Die Darstellung des Beziehungsnetzwerks ist grundsätzlich gut gelungen, jedoch kommt es bei größeren Datenmengen zu spürbaren Performanceproblemen, wodurch die Bedienbarkeit stark eingeschränkt wird. Im Scatterplot ist das Hineinzoomen möglich, was die Analyse zusätzlich unterstützt.
+
+Insgesamt sind die Interaktionen weitgehend intuitiv und die Ladezeiten bzw. Reaktionszeiten des Tools sind mit Ausnahme der Netzwerkdarstellung bei großen Datenmengen zufriedenstellend.
+
+\subsection{Erweiterung des Tools}\label{sec:erweiterung_des_tools}
+
+Das Tool bietet bereits eine solide Grundlage zur Analyse von Streamingdaten, könnte jedoch in Zukunft in mehreren Richtungen erweitert werden. Eine sinnvolle Weiterentwicklung wäre die Integration weiterer Streamingdienste sowie eine Erweiterung des bestehenden Datensatzes um eine größere Anzahl von Filmen. Dies würde die Aussagekraft und Anwendbarkeit des Tools deutlich erhöhen.\\
+
+Zudem wäre ein direkter Vergleich verschiedener Streaminganbieter eine hilfreiche Funktion, um Unterschiede in Genreverteilungen, Trends oder Filmangeboten übersichtlich darzustellen. Dadurch könnten Nutzer tiefere Einblicke in die Strategien und Inhalte der einzelnen Plattformen gewinnen.\\
+
+Ein weiterer möglicher Ausbau betrifft die gezielte Filmsuche innerhalb der Streamingdienste. Eine Filter- oder Suchfunktion, mit der Nutzer gezielt nach Filmen basierend auf Kriterien wie Genre, Veröffentlichungsjahr oder Verfügbarkeit auf bestimmten Plattformen suchen können, würde den praktischen Nutzen des Tools nochmals steigern.
+
+\subsection{Allgemeine Verbesserungen}
+
+Neben den genannten Erweiterungen gibt es einige allgemeine Verbesserungsmöglichkeiten. Dazu zählen die Optimierung der Ladezeiten, insbesondere bei großen Datenmengen, sowie die Behebung kleiner Bugs, wie beispielsweise die fehlerhafte Anzeige der Jahreszahlen bei der Animation in der Worldmap. Darüber hinaus könnten Erklärungen und Tooltips in den Visualisierungen ausgebaut werden, um die Bedienbarkeit weiter zu erleichtern und die Nutzerführung zu verbessern.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{sprachen_validierung.png}
+    \caption{Dropdown mit Sprachenkürzel}
+    \label{fig:sprachen_validierung}
+\end{figure}

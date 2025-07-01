@@ -1,0 +1,80 @@
+\section{Daten}
+
+\begin{frame}
+	\frametitle{Daten}
+	\begin{columns}[t]
+		\column{0.5\textwidth}
+		\textbf{Datensatz}
+		\begin{itemize}
+			\item Frei zugänglich von ESS\footnotemark (Anmeldung erforderlich)
+			\item Format: csv-Datei
+		\end{itemize}
+		%
+		\column{0.5\textwidth}
+		\textbf{Eigenschaften der Daten}
+		\begin{itemize}
+			\item Multivariate Daten mit verschiedenen Datentypen (Stirngs, Ganzzahlen, Gleitkommazahlen)
+			\item Daten sind hauptsächlich kategorisch
+		\end{itemize}
+	\end{columns}
+	\footnotetext{\url{https://ess.sikt.no/en/}}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Datentransformation}
+	\begin{itemize}
+		\item Normierung der verwendeten Daten
+		      \begin{itemize}
+			      \item Datenwerte benutzen unterschiedliche Skalen
+			      \item Normierung durch Min-Max-Scaler\footnotemark auf Werte zwischen 0 und 1
+			      \item $\Rightarrow$ Darstellung im Netzdiagramm möglich
+		      \end{itemize}
+	\end{itemize}
+	\footnotetext{\href{https://en.wikipedia.org/wiki/Feature_scaling}{wikipedia.org/min-max-scaler}}
+\end{frame}
+
+\begin{frame}[fragile]
+	\frametitle{Datentransformation - Feature Scaling}
+	{\footnotesize
+		% Listings muss so formatiert werden, da die Tabs am Anfang schon übetragen werden.
+		\begin{lstlisting}[language=Python, tabsize=4]
+def _min_max_scaler(x: int, x_min: int, x_max: int) -> float:
+	"""Scale a value to a value between 0 and 1.
+
+	Args:
+		x (int): The value to scale.
+		x_min (int): The lower bound of the scale.
+		x_max (int): The upper bound of the scale.
+
+	Returns:
+		A scaled value between 0 and 1.
+	"""
+
+	# Add a realy small value to avoid zero division error
+	return (x - x_min) / (x_max - x_min + 10**-100)
+		\end{lstlisting}
+	}
+\end{frame}
+
+\begin{frame}
+	\frametitle{Datentransformation}
+	\begin{itemize}
+		\item Normierung der verwendeten Daten
+		      \begin{itemize}
+			      \item Datenwerte benutzen unterschiedliche Skalen
+			      \item Normierung durch Min-Max-Scaler\footnotemark auf Werte zwischen 0 und 1
+			      \item $\Rightarrow$ Darstellung im Netzdiagramm möglich
+		      \end{itemize}
+		\item Zuordnung von Parteien auf politische Ideologie
+		      \begin{itemize}
+			      \item Lookup-Tabellen für Parteinamen
+			      \item Lookup-Tabellen für politische Ideologien
+		      \end{itemize}
+		\item Performanz
+		      \begin{itemize}
+			      \item Verbindung zwischen Frontend und Backend schnell genug
+			      \item Ändern der Filter erzeugt geringe Verzögerung (IO Operation)
+		      \end{itemize}
+	\end{itemize}
+	\footnotetext{\href{https://en.wikipedia.org/wiki/Feature_scaling}{wikipedia.org/min-max-scaler}}
+\end{frame}
